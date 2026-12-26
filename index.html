@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skedline - a sked planner for amateur radio</title>
+<meta name="description" content="Local-first sked planning from two Maidenhead grid squares, a UTC window and a band label. Geometry arithmetic only.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <p class="eyebrow">Hack Club CQ project - amateur radio</p>
+  <h1>Skedline</h1>
+  <p class="note">A local-first sked (schedule) planner: two grid squares, one UTC window, one band label.
+  It computes great-circle distance, initial bearings, the midpoint grid square and a slot checklist.
+  Geometry and astronomy arithmetic only - no propagation predictions and no coverage claims.</p>
+</header>
+<main>
+  <section class="source-column">
+    <div class="panel">
+      <h2>Plan a sked</h2>
+      <form id="sked-form" onsubmit="return false">
+        <div class="field">
+          <label for="grid-a">Station A Maidenhead grid (4-8 characters)</label>
+          <input id="grid-a" name="grid-a" type="text" maxlength="8" autocomplete="off"
+                 spellcheck="false" placeholder="IO91WM">
+        </div>
+        <div class="field">
+          <label for="grid-b">Station B Maidenhead grid (4-8 characters)</label>
+          <input id="grid-b" name="grid-b" type="text" maxlength="8" autocomplete="off"
+                 spellcheck="false" placeholder="FN42AA">
+        </div>
+        <div class="field">
+          <label for="window-start">Window start (UTC)</label>
+          <input id="window-start" name="window-start" type="datetime-local" step="60">
+        </div>
+        <div class="field">
+          <label for="window-end">Window end (UTC)</label>
+          <input id="window-end" name="window-end" type="datetime-local" step="60">
+        </div>
+        <div class="field">
+          <label for="slot-step">Slot step (minutes, at most 48 slots)</label>
+          <select id="slot-step" name="slot-step">
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15" selected>15 minutes</option>
+            <option value="30">30 minutes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="band">Band (label only)</label>
+          <select id="band" name="band">
+            <option>160 m</option><option>80 m</option><option>60 m</option><option>40 m</option>
+            <option>30 m</option><option selected>20 m</option><option>17 m</option><option>15 m</option>
+            <option>12 m</option><option>10 m</option><option>6 m</option><option>2 m</option>
+            <option>1.25 m</option><option>70 cm</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button type="button" id="calculate">Calculate</button>
+          <button type="button" id="load-example">Load example (IO91WM and FN42AA)</button>
+        </div>
+        <p id="sked-error" class="error" role="alert" hidden></p>
+      </form>
+    </div>
+  </section>
+  <section class="results-column">
+    <div class="panel" id="sked-results" hidden>
+      <h2>Sked geometry</h2>
+      <dl id="sked-summary"></dl>
+      <div class="table-wrapper">
+        <table id="sked-table">
+          <thead>
+            <tr>
+              <th>UTC slot</th><th>Bearing A to B</th><th>Bearing B to A</th>
+              <th>Day/night at A (approx.)</th><th>Day/night at B (approx.)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="sked-note" class="note"></p>
+      <div class="actions">
+        <button type="button" id="sked-csv" disabled>Download CSV</button>
+        <button type="button" id="sked-json" disabled>Download JSON</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><strong>No claims:</strong> Skedline is a geometry reference. Distances, bearings, midpoint squares and
+  day/night flags are computed from entered grid strings, a UTC window and a band label, using a mean-Earth
+  haversine and a low-precision solar declination approximation. It does not predict propagation, does not
+  guarantee any contact, does not measure anything on air, and does not state or imply any license,
+  authorization or operating permission. The band selector is a label only. All computation runs locally in
+  your browser; nothing is uploaded.</p>
+  <p><small>Skedline 0.1.0. Source and tests: the repository README.</small></p>
+</footer>
+<script type="module" src="./spikes/002-app/app-view.mjs"></script>
+</body>
+</html>

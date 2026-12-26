@@ -1,0 +1,50 @@
+# Skedline
+
+A local-first sked (schedule) planner for amateur radio. Enter two Maidenhead grid squares, a UTC date/time window and a band label; Skedline computes the great-circle distance between the grid-cell centers, the initial great-circle bearing from each station, the six-character Maidenhead square of the geographic midpoint, and a sked checklist table for the window: UTC slots at a fixed 5, 10, 15 or 30 minute step (at most 48 rows), each row carrying both initial bearings and an approximate sun-relative day/night flag for each station. It runs entirely in the browser as a static page; nothing is uploaded and no account is needed.
+
+## Current status
+
+Research prototype 0.1.0, first milestone. The geometry core and the page wiring are exercised by the repository test suite with deterministic grid strings and fixed UTC windows. This is not a claim of calibrated instrument performance, propagation modeling, radio reception, on-air operation or approved reward hours.
+
+## What a sked result contains
+
+- **Distance** between the two grid-cell centers on a mean-Earth haversine (radius 6371.0088 km). A grid square names a cell, not a station; the distance is between cell centers, never between antennas.
+- **Initial bearings** in degrees clockwise from true north, one from each station toward the other. Great-circle bearings are not exact reciprocals of each other, and the values are spherical geometry, not measured antenna headings.
+- **Midpoint grid square**: the geographic midpoint of the two centers reduced to its containing six-character Maidenhead cell. Antipodal centers have no unique midpoint and are rejected with an explicit error.
+- **Sked table**: one ordinary-HTML row per UTC slot, from the window start to the window end at the selected step. Each row reports both initial bearings and the day/night flag at each station's grid center. The slot count is bounded at 48; a window that would exceed the cap is rejected with an explicit message instead of truncating silently.
+- **Day/night flags** come from a low-precision solar declination approximation (a 23.44-degree obliquity cosine by day of year with the 15 deg/hour UTC hour angle). No refraction, equation-of-time, altitude or horizon correction is applied. The approximation is labelled on the page, in exports and in the JSON.
+- **Band** is a selectable label only (160 m through 70 cm). It is recorded on the sked and in exports; it is never converted into a frequency, an allocation claim or a propagation assumption.
+
+Exports are local: a real `skedline-sked.csv` download (one header row plus one row per slot, with the grids, distance, midpoint square, band label and the solar-approximation string repeated on every line) and a `skedline-sked.json` download (schema `skedline.sked.1`) carrying the full result and its limitation strings. `npm run probe` regenerates `docs/evidence/sked-core.json`, a deterministic probe of the documented example pair.
+
+## Non-claims
+
+Skedline is a geometry reference, nothing more. Distance, bearings, midpoint squares and day/night flags are arithmetic on entered grid strings and UTC instants; they are not propagation predictions, not signal-path or coverage claims, not guarantees that any contact is possible, likely or repeated, and not measurements of anything on air. The solar approximation can be wrong near sunrise, sunset, high latitudes and the solstices. Skedline does not state or imply any amateur-radio license, authorization, operating permission or regulatory compliance for anyone. The band selector is a label; it does not assert that a band is open, allocated or legal for any station, location or time. No hour totals, no reward-hour claims and no propagation forecasting appear anywhere in this project.
+
+## Run and verify
+
+Requires Node.js 18 or newer for the tests and probe. No runtime packages or API keys are required.
+
+```sh
+npm ci
+npm test
+npm run probe
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/` and either enter your own grids and UTC window or press **Load example** for the synthetic pair IO91WM (southern England) and FN42AA (New England), window 2026-01-03 16:30-17:30 UTC at 15-minute steps. Serve over HTTP because the application imports ES modules; opening `index.html` with a `file://` URL is not the supported launch procedure.
+
+`npm test` runs 22 node:test cases covering grid parsing (4, 6 and 8 characters, lowercase input, explicit rejection of every malformed shape), the documented pair's distance and bearings, midpoint round-trip and antipodal rejection, seasonal solar declination, day/night flags, window and step validation, the 48-slot cap at both boundaries, CSV and JSON export bytes, the stub-document page wiring (render, retention on invalid input, example fill) and the deployment packaging. `npm run probe` writes the geometry evidence used in `docs/evidence/`.
+
+The live-page checks used a real Chromium browser against the deployed site: loading the example, verifying distance, bearings and the rendered slot table, triggering an invalid-grid error and confirming the accepted sked is retained, and capturing desktop and mobile screenshots. Captures are in `docs/images/`. These browser checks are not part of the 22-test command.
+
+## Boundaries
+
+Grid validation accepts exactly 4, 6 or 8 character Maidenhead strings (letters A-X for fields and subsquares, digits 0-9 otherwise); odd lengths, out-of-range characters and empty input are rejected with explicit messages. Positions are cell centers, so any real station inside the cell differs from the computed point by up to half a cell (about 1.85 km east-west at 6-character precision per 0.0833 degree of longitude, scaling with latitude and precision). Distances use the mean Earth radius and can differ from ellipsoidal geodesics by up to about 0.5 percent. Bearings are initial values only; the bearing changes along the path. The midpoint is the great-circle midpoint of the two centers, not a geographical or magnetic reference. The day/night flag is a horizon test only: it does not model grey line, twilight, D-layer behavior or any propagation effect, and it inherits the declination approximation's errors. The table is bounded at 48 slots; there is no persistence, autosave, backend, account, telemetry or offline-install promise, and refresh resets unsaved state.
+
+## Reference and provenance
+
+- Maidenhead grid-square cell sizes and the floor-based string construction follow the published locator definition (fields 20 x 10 degrees, squares 2 x 1, subsquares 5 x 2.5 arc minutes, extended squares a further tenth).
+- The haversine, initial-bearing and great-circle midpoint formulas are the standard spherical-geometry forms on a mean Earth radius.
+- The day/night flag uses the common low-precision solar declination cosine approximation, labelled as such everywhere it appears.
+- Development and review were tool-assisted. The numerical and browser claims here describe actual repository code and executed verification, not a purported radio trial.

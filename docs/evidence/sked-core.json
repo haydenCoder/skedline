@@ -1,0 +1,55 @@
+{
+  "model": "skedline-geometry-probe",
+  "schema": "skedline.sked.1",
+  "source": "deterministic Maidenhead grid-center geometry on entered strings, not a measurement",
+  "gridA": "IO91WM",
+  "gridB": "FN42AA",
+  "centerA": {
+    "latDeg": 51.520833333333336,
+    "lonDeg": -0.12500000000000008
+  },
+  "centerB": {
+    "latDeg": 42.020833333333336,
+    "lonDeg": -71.95833333333333
+  },
+  "distanceKm": 5345.739421,
+  "bearingAtoBDeg": 288.428248,
+  "bearingBtoADeg": 52.619109,
+  "midpoint": {
+    "latDeg": 52.661635,
+    "lonDeg": -39.705134,
+    "grid": "HO02DP"
+  },
+  "exampleSlots": [
+    {
+      "utcSlot": "2026-01-03T14:00:00Z",
+      "bearingAtoBDeg": 288.4282,
+      "bearingBtoADeg": 52.6191,
+      "dayNightA": "day",
+      "dayNightB": "day"
+    },
+    {
+      "utcSlot": "2026-01-03T14:15:00Z",
+      "bearingAtoBDeg": 288.4282,
+      "bearingBtoADeg": 52.6191,
+      "dayNightA": "day",
+      "dayNightB": "day"
+    },
+    {
+      "utcSlot": "2026-01-03T14:30:00Z",
+      "bearingAtoBDeg": 288.4282,
+      "bearingBtoADeg": 52.6191,
+      "dayNightA": "day",
+      "dayNightB": "day"
+    },
+    {
+      "utcSlot": "2026-01-03T14:45:00Z",
+      "bearingAtoBDeg": 288.4282,
+      "bearingBtoADeg": 52.6191,
+      "dayNightA": "day",
+      "dayNightB": "day"
+    }
+  ],
+  "solarMethod": "day/night from a low-precision solar declination cosine by day of year with the 15 deg/hour UTC hour angle; no refraction, equation-of-time or altitude correction",
+  "limitations": "Great-circle and grid-square arithmetic on entered grid strings and UTC instants. Not a propagation prediction, coverage map, on-air claim, license statement or authorization to transmit."
+}

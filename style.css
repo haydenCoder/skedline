@@ -1,0 +1,292 @@
+/* Skedline: clean light theme, no external services or fonts. */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: #f6f7f4;
+  color: #1f2a24;
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+header,
+main,
+footer {
+  max-width: 1100px;
+  margin: auto;
+  padding: 1.25rem;
+}
+
+header {
+  border-bottom: 1px solid #cfd8cf;
+}
+
+h1 {
+  font: clamp(2.1rem, 6vw, 4.3rem) monospace;
+  margin: .2rem 0;
+}
+
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.eyebrow,
+.note,
+footer,
+dt {
+  color: #5c6b60;
+}
+
+button {
+  min-height: 44px;
+  padding: .6rem .9rem;
+  border: 1px solid #5f7a68;
+  border-radius: 3px;
+  background: #eaf2ea;
+  color: #14211a;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #d9e8da;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.source-column,
+.results-column {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.source-column {
+  margin-bottom: 1rem;
+}
+
+.panel {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid #c8d2c8;
+  border-radius: 7px;
+  background: #ffffff;
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}
+
+.panel > :last-child {
+  margin-bottom: 0;
+}
+
+.field {
+  display: grid;
+  gap: .3rem;
+  margin: .8rem 0;
+}
+
+.field label {
+  font-size: .92rem;
+  color: #43523f;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding: .45rem .55rem;
+  border: 1px solid #8aa08d;
+  border-radius: 3px;
+  background: #fbfdfb;
+  color: #1f2a24;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: .9rem 0 .2rem;
+}
+
+.error {
+  margin-top: .8rem;
+  border-left: 4px solid #c0392b;
+  padding: .8rem;
+  color: #6e2018;
+  background: #fbeeea;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: .55rem;
+  margin: 0;
+}
+
+.measurement {
+  min-width: 0;
+  padding: .7rem;
+  border: 1px solid #d4ddd4;
+  background: #fbfdfb;
+}
+
+.measurement dt {
+  font-size: .83rem;
+}
+
+.measurement dd {
+  margin: .3rem 0 0;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+.table-wrapper {
+  margin: .9rem 0;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font: .82rem ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+caption {
+  text-align: left;
+  color: #5c6b60;
+  margin-bottom: .4rem;
+}
+
+th,
+td {
+  padding: .32rem .5rem;
+  text-align: left;
+  border-bottom: 1px solid #dde5dd;
+}
+
+th {
+  color: #2c4636;
+  background: #eef4ee;
+  position: sticky;
+  top: 0;
+}
+
+/* Narrow screens resolve the same rows into labelled fields instead of
+   clipping the five-column grid. */
+@media (max-width: 640px) {
+  table {
+    display: block;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #d4ddd4;
+    background: #fbfdfb;
+  }
+
+  td {
+    display: grid;
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: 8px;
+    min-width: 0;
+    border: 0;
+    padding: .2rem 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+
+  td::before {
+    content: attr(data-label);
+    color: #517a5f;
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .01em;
+  }
+}
+
+small {
+  font-size: .9em;
+}
+
+footer {
+  font-size: .92rem;
+  border-top: 1px solid #cfd8cf;
+}
+
+p {
+  max-width: 85ch;
+}
+
+@media (min-width: 751px) {
+  main {
+    display: grid;
+    grid-template-columns: minmax(320px, .9fr) minmax(0, 1.1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .source-column {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  header,
+  main,
+  footer {
+    padding: 1rem;
+  }
+
+  .panel {
+    padding: .85rem;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 2.6rem;
+  }
+}

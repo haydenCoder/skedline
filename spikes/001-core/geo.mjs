@@ -1,0 +1,165 @@
+// Bounded Maidenhead grid geometry for sked planning. Everything here is
+// great-circle and grid-square arithmetic on entered grid strings and UTC
+// instants: no propagation prediction, no coverage map, no on-air claim and
+// no license or authorization statement of any kind.
+const EARTH_RADIUS_KM = 6371.0088;
+const DEG = Math.PI / 180;
+// Maidenhead fields span 20 degrees of longitude and 10 of latitude, squares
+// 2 x 1, subsquares 2/24 x 1/24 (5 x 2.5 arc minutes) and extended squares
+// divide both by ten again.
+const GRID_PRECISIONS = [4, 6, 8];
+const CELL_LON_DEG = { 4: 2, 6: 2 / 24, 8: 2 / 240 };
+const CELL_LAT_DEG = { 4: 1, 6: 1 / 24, 8: 1 / 240 };
+
+// Low-precision solar declination: 23.44-degree obliquity cosine by day of
+// year. No refraction, equation-of-time, altitude or horizon-dip correction.
+const SOLAR_APPROXIMATION =
+  'day/night from a low-precision solar declination cosine by day of year with the 15 deg/hour UTC hour angle; no refraction, equation-of-time or altitude correction';
+
+function invalidGrid(value, reason) {
+  return new TypeError(`Grid square "${value}" is not accepted: ${reason}`);
+}
+
+// Accepts 4, 6 or 8 character Maidenhead strings (case-insensitive). Odd
+// lengths and out-of-range characters are rejected with explicit messages
+// rather than silently clamped.
+export function parseGrid(value) {
+  if (typeof value !== 'string') throw invalidGrid(String(value), 'the input must be a string.');
+  const text = value.trim().toUpperCase();
+  if (text.length === 0) throw invalidGrid(value, 'the input is empty.');
+  if (!GRID_PRECISIONS.includes(text.length)) {
+    throw invalidGrid(value, 'grid squares must be 4, 6 or 8 characters (two letters, two digits, then optional letter and digit pairs).');
+  }
+  const fieldLon = text.charCodeAt(0) - 65;
+  const fieldLat = text.charCodeAt(1) - 65;
+  if (!/[A-X]{2}/.test(text.slice(0, 2))) {
+    throw invalidGrid(value, 'the first two characters must be the field letters A through X.');
+  }
+  if (!/^\d{2}$/.test(text.slice(2, 4))) {
+    throw invalidGrid(value, 'characters 3 and 4 must be the square digits 0 through 9.');
+  }
+  if (text.length >= 6 && !/[A-X]{2}/.test(text.slice(4, 6))) {
+    throw invalidGrid(value, 'characters 5 and 6 must be the subsquare letters A through X.');
+  }
+  if (text.length === 8 && !/^\d{2}$/.test(text.slice(6, 8))) {
+    throw invalidGrid(value, 'characters 7 and 8 must be the extended-square digits 0 through 9.');
+  }
+  const lonCorner = -180 + fieldLon * 20 + Number(text[2]) * 2 + (text.length >= 6 ? (text.charCodeAt(4) - 65) * CELL_LON_DEG[6] : 0) + (text.length === 8 ? Number(text[6]) * CELL_LON_DEG[8] : 0);
+  const latCorner = -90 + fieldLat * 10 + Number(text[3]) * 1 + (text.length >= 6 ? (text.charCodeAt(5) - 65) * CELL_LAT_DEG[6] : 0) + (text.length === 8 ? Number(text[5 + 2]) * CELL_LAT_DEG[8] : 0);
+  return {
+    text,
+    precision: text.length,
+    latCornerDeg: latCorner,
+    lonCornerDeg: lonCorner,
+    cellLatDeg: CELL_LAT_DEG[text.length],
+    cellLonDeg: CELL_LON_DEG[text.length],
+    // The reported position is the cell center, not a station location.
+    latDeg: latCorner + CELL_LAT_DEG[text.length] / 2,
+    lonDeg: lonCorner + CELL_LON_DEG[text.length] / 2,
+  };
+}
+
+// Floor arithmetic back to a Maidenhead string at the requested precision
+// (4, 6 or 8 characters). Latitude is clamped into [-90, 90) and longitude
+// into [-180, 180) so poles and the antimeridian stay representable.
+export function gridFromLatLon(latDeg, lonDeg, precision = 6) {
+  if (!Number.isFinite(latDeg) || latDeg < -90 || latDeg > 90) throw new RangeError('Latitude must stay between -90 and 90 degrees.');
+  if (!Number.isFinite(lonDeg) || lonDeg < -180 || lonDeg > 180) throw new RangeError('Longitude must stay between -180 and 180 degrees.');
+  if (!GRID_PRECISIONS.includes(precision)) throw new RangeError('Grid precision must be 4, 6 or 8 characters.');
+  const letter = (index) => String.fromCharCode(65 + index);
+  let lat = Math.min(Math.max(latDeg, -90), 90 - 1e-9);
+  let lon = Math.min(Math.max(lonDeg, -180), 180 - 1e-9);
+  const fieldLon = Math.floor((lon + 180) / 20);
+  const fieldLat = Math.floor((lat + 90) / 10);
+  lon -= -180 + fieldLon * 20;
+  lat -= -90 + fieldLat * 10;
+  let text = letter(fieldLon) + letter(fieldLat) + String(Math.floor(lon / 2)) + String(Math.floor(lat / 1));
+  lon -= Math.floor(lon / 2) * 2;
+  lat -= Math.floor(lat / 1) * 1;
+  if (precision >= 6) {
+    text += letter(Math.floor(lon / CELL_LON_DEG[6])) + letter(Math.floor(lat / CELL_LAT_DEG[6]));
+    lon -= Math.floor(lon / CELL_LON_DEG[6]) * CELL_LON_DEG[6];
+    lat -= Math.floor(lat / CELL_LAT_DEG[6]) * CELL_LAT_DEG[6];
+  }
+  if (precision === 8) {
+    text += String(Math.floor(lon / CELL_LON_DEG[8])) + String(Math.floor(lat / CELL_LAT_DEG[8]));
+  }
+  return text;
+}
+
+// Haversine great-circle distance between two entered points on the mean
+// Earth radius. This is geometry between grid-cell centers, not a path
+// prediction, signal range or coverage radius.
+export function haversineDistanceKm(from, to) {
+  const a = asPoint(from, 'from'), b = asPoint(to, 'to');
+  const dLat = (b.latDeg - a.latDeg) * DEG;
+  const dLon = (b.lonDeg - a.lonDeg) * DEG;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.latDeg * DEG) * Math.cos(b.latDeg * DEG) * Math.sin(dLon / 2) ** 2;
+  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+// Initial great-circle bearing, degrees clockwise from true north. Bearings
+// are spherical geometry; they are not antenna headings measured on a mast.
+export function initialBearingDeg(from, to) {
+  const a = asPoint(from, 'from'), b = asPoint(to, 'to');
+  const dLon = (b.lonDeg - a.lonDeg) * DEG;
+  const y = Math.sin(dLon) * Math.cos(b.latDeg * DEG);
+  const x = Math.cos(a.latDeg * DEG) * Math.sin(b.latDeg * DEG) - Math.sin(a.latDeg * DEG) * Math.cos(b.latDeg * DEG) * Math.cos(dLon);
+  return (Math.atan2(y, x) / DEG + 360) % 360;
+}
+
+// Geographic midpoint of two points (great-circle). Antipodal pairs have no
+// unique midpoint and are rejected with an explicit error.
+export function midpointOf(from, to) {
+  const a = asPoint(from, 'from'), b = asPoint(to, 'to');
+  const p1 = a.latDeg * DEG, p2 = b.latDeg * DEG;
+  const dLon = (b.lonDeg - a.lonDeg) * DEG;
+  const Bx = Math.cos(p2) * Math.cos(dLon);
+  const By = Math.cos(p2) * Math.sin(dLon);
+  const denomX = Math.cos(p1) + Bx;
+  const denom = Math.hypot(denomX, By);
+  if (!(denom > 1e-12)) {
+    throw new RangeError('The midpoint is undefined for antipodal (exact opposite) grid centers.');
+  }
+  const latDeg = Math.atan2(Math.sin(p1) + Math.sin(p2), denom) / DEG;
+  const lonDeg = (a.lonDeg * DEG + Math.atan2(By, denomX)) / DEG;
+  return { latDeg, lonDeg };
+}
+
+export function solarDeclinationDeg(utcDate) {
+  const date = asUtcDate(utcDate);
+  const start = Date.UTC(date.getUTCFullYear(), 0, 1);
+  const dayOfYear = Math.floor((date.getTime() - start) / 86400000) + 1;
+  return -23.44 * Math.cos(2 * Math.PI * (dayOfYear + 10) / 365.24);
+}
+
+// Day or night from the low-precision declination and UTC hour angle. The
+// returned label carries the approximation caveat the UI also shows.
+export function dayNightFlag(latDeg, lonDeg, utcDate) {
+  if (!Number.isFinite(latDeg) || Math.abs(latDeg) > 90) throw new RangeError('Latitude must stay between -90 and 90 degrees.');
+  if (!Number.isFinite(lonDeg) || Math.abs(lonDeg) > 180) throw new RangeError('Longitude must stay between -180 and 180 degrees.');
+  const date = asUtcDate(utcDate);
+  const declination = solarDeclinationDeg(date) * DEG;
+  const hourAngle = 15 * ((date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600) - 12) * DEG;
+  const cosZenith = Math.sin(latDeg * DEG) * Math.sin(declination) + Math.cos(latDeg * DEG) * Math.cos(declination) * Math.cos(hourAngle);
+  const flag = cosZenith > 0 ? 'day' : 'night';
+  return { flag, method: SOLAR_APPROXIMATION };
+}
+
+function asPoint(value, name) {
+  if (!value || !Number.isFinite(value.latDeg) || !Number.isFinite(value.lonDeg)) {
+    throw new TypeError(`The ${name} point needs finite latDeg and lonDeg degrees.`);
+  }
+  if (Math.abs(value.latDeg) > 90 || Math.abs(value.lonDeg) > 180) {
+    throw new RangeError(`The ${name} point must stay within latitude -90..90 and longitude -180..180 degrees.`);
+  }
+  return value;
+}
+
+function asUtcDate(value) {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) throw new TypeError('A valid UTC date/time is required.');
+  return date;
+}
+
+export { EARTH_RADIUS_KM, SOLAR_APPROXIMATION };
