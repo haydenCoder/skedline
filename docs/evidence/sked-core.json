@@ -50,6 +50,6 @@
       "dayNightB": "day"
     }
   ],
-  "solarMethod": "day/night from a low-precision solar declination cosine by day of year with the 15 deg/hour UTC hour angle; no refraction, equation-of-time or altitude correction",
+  "solarMethod": "day/night from a low-precision solar declination cosine by day of year with the 15 deg/hour UTC hour angle plus the station longitude; no refraction, equation-of-time or altitude correction",
   "limitations": "Great-circle and grid-square arithmetic on entered grid strings and UTC instants. Not a propagation prediction, coverage map, on-air claim, license statement or authorization to transmit."
 }

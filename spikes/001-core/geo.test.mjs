@@ -139,6 +139,12 @@ test('day/night flags follow the sun for the example grids', () => {
   assert.equal(dayNightFlag(a.latDeg, a.lonDeg, new Date('2026-12-21T12:00:00Z')).flag, 'day', 'the low winter sun is still up at noon');
   // Polar night: 80 N at the December solstice noon stays below the horizon.
   assert.equal(dayNightFlag(80, 0, new Date('2026-12-21T12:00:00Z')).flag, 'night');
+  // Longitude moves the local hour angle: at 17:30 UTC in January the New
+  // England grid (west) is still in afternoon light while London (the prime
+  // meridian) is dark, and 06:00 UTC is local noon at 90 degrees east.
+  assert.equal(dayNightFlag(42.020833333333336, -71.95833333333333, new Date('2026-01-03T17:30:00Z')).flag, 'day');
+  assert.equal(dayNightFlag(51.520833333333336, -0.125, new Date('2026-01-03T17:30:00Z')).flag, 'night');
+  assert.equal(dayNightFlag(42.020833333333336, 90, new Date('2026-01-03T06:00:00Z')).flag, 'day');
   assert.throws(() => dayNightFlag(91, 0, new Date('2026-06-21T12:00:00Z')), /between -90 and 90/);
   assert.throws(() => dayNightFlag(0, 0, 'not-a-date'), /valid UTC date/);
   assert.match(dayNightFlag(a.latDeg, a.lonDeg, new Date('2026-06-21T12:00:00Z')).method, /low-precision solar declination/);

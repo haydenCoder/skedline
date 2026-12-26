@@ -72,9 +72,10 @@ export function buildSked({gridA, gridB, windowStart, windowEnd, slotStepMinutes
     throw new RangeError(`The window spans ${slotCount} slots at ${stepMinutes} minutes; the bounded table allows at most ${MAX_SLOTS} slots. Narrow the window or pick a larger step.`);
   }
   const slots = [];
+  const formatUtc = (at) => `${at.getUTCFullYear()}-${String(at.getUTCMonth() + 1).padStart(2, '0')}-${String(at.getUTCDate()).padStart(2, '0')}T${String(at.getUTCHours()).padStart(2, '0')}:${String(at.getUTCMinutes()).padStart(2, '0')}Z`;
   for (let index = 0; index < slotCount; index++) {
     const at = new Date(window.start.getTime() + index * stepMs);
-    const utcSlot = `${at.getUTCFullYear()}-${String(at.getUTCMonth() + 1).padStart(2, '0')}-${String(at.getUTCDate()).padStart(2, '0')}T${String(at.getUTCHours()).padStart(2, '0')}:${String(at.getUTCMinutes()).padStart(2, '0')}Z`;
+    const utcSlot = formatUtc(at);
     slots.push({
       index,
       utcSlot,
@@ -97,7 +98,7 @@ export function buildSked({gridA, gridB, windowStart, windowEnd, slotStepMinutes
     bearingAtoBDeg: bearingAtoBDeg === null ? null : Number(bearingAtoBDeg.toFixed(4)),
     bearingBtoADeg: bearingBtoADeg === null ? null : Number(bearingBtoADeg.toFixed(4)),
     midpoint: {latDeg: midpoint.latDeg, lonDeg: midpoint.lonDeg, grid: midpoint.grid, note: midpoint.note ?? null},
-    window: {startUtc: slots[0].utcSlot, endUtc: window.end.toISOString().replace('.000Z', 'Z'), startText: window.startText, endText: window.endText},
+    window: {startUtc: slots[0].utcSlot, endUtc: formatUtc(window.end), startText: window.startText, endText: window.endText},
     slotStepMinutes,
     requestedBandLabel: band,
     slotCount,

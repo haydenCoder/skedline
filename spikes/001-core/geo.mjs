@@ -14,7 +14,7 @@ const CELL_LAT_DEG = { 4: 1, 6: 1 / 24, 8: 1 / 240 };
 // Low-precision solar declination: 23.44-degree obliquity cosine by day of
 // year. No refraction, equation-of-time, altitude or horizon-dip correction.
 const SOLAR_APPROXIMATION =
-  'day/night from a low-precision solar declination cosine by day of year with the 15 deg/hour UTC hour angle; no refraction, equation-of-time or altitude correction';
+  'day/night from a low-precision solar declination cosine by day of year with the 15 deg/hour UTC hour angle plus the station longitude; no refraction, equation-of-time or altitude correction';
 
 function invalidGrid(value, reason) {
   return new TypeError(`Grid square "${value}" is not accepted: ${reason}`);
@@ -133,15 +133,16 @@ export function solarDeclinationDeg(utcDate) {
   return -23.44 * Math.cos(2 * Math.PI * (dayOfYear + 10) / 365.24);
 }
 
-// Day or night from the low-precision declination and UTC hour angle. The
-// returned label carries the approximation caveat the UI also shows.
+// Day or night from the low-precision declination and the local solar hour
+// angle: 15 deg/hour from UTC plus the east-positive longitude, so a station
+// keeps its own position of the sun rather than the prime meridian's.
 export function dayNightFlag(latDeg, lonDeg, utcDate) {
   if (!Number.isFinite(latDeg) || Math.abs(latDeg) > 90) throw new RangeError('Latitude must stay between -90 and 90 degrees.');
   if (!Number.isFinite(lonDeg) || Math.abs(lonDeg) > 180) throw new RangeError('Longitude must stay between -180 and 180 degrees.');
   const date = asUtcDate(utcDate);
   const declination = solarDeclinationDeg(date) * DEG;
-  const hourAngle = 15 * ((date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600) - 12) * DEG;
-  const cosZenith = Math.sin(latDeg * DEG) * Math.sin(declination) + Math.cos(latDeg * DEG) * Math.cos(declination) * Math.cos(hourAngle);
+  const hourAngleDeg = 15 * ((date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600) - 12) + lonDeg;
+  const cosZenith = Math.sin(latDeg * DEG) * Math.sin(declination) + Math.cos(latDeg * DEG) * Math.cos(declination) * Math.cos(hourAngleDeg * DEG);
   const flag = cosZenith > 0 ? 'day' : 'night';
   return { flag, method: SOLAR_APPROXIMATION };
 }
