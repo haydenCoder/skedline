@@ -138,3 +138,13 @@ the day/night flags agree at both stations, mixed when they differ. Solar geomet
 entered values - not a propagation forecast or a completion promise.
 
 `npm test` runs 50 tests; the badge rendering reuses the tested core.
+
+## 1.0.0 bounded slot formatting
+
+Slot times render through one tested formatter: zero-padded `HH:MM` for 0-1439 integer
+minutes, an explicit `(invalid)` marker for anything else, and a bounded
+`formatWindowRange` for inclusive start-end labels. The plan table and the suggestion
+table both render through it, so no page path can produce a wrapped or mangled time.
+
+`npm test` runs 54 tests (the 50 prior plus four formatting tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

@@ -1,7 +1,7 @@
 // Page wiring for the Skedline plan builder: named sked plans with exact ids,
 // a fixed-header CSV export and an exact-id JSON restore. Every rendered value is a
 // bounded core computation; no propagation prediction or on-air claim is made.
-import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows, suggestPlans, validatePlanWindows} from '../001-core/geo.mjs';
+import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows, suggestPlans, validatePlanWindows, formatUtcSlot} from '../001-core/geo.mjs';
 
 function element(doc, tag, text) {
   const node = doc.createElement(tag);
@@ -22,7 +22,7 @@ export function wirePlansPage(doc) {
       const cells = [
         ['Plan id', p.id],
         ['UTC date', p.utcDate],
-        ['UTC slot', `${String(Math.floor(p.utcMinutes / 60)).padStart(2, '0')}:${String(p.utcMinutes % 60).padStart(2, '0')}`],
+        ['UTC slot', formatUtcSlot(p.utcMinutes)],
         ['Band', p.band],
         ['Distance', `${p.distanceKm.toFixed(1)} km`],
         ['Day/night A', p.fromDayNight.flag],
@@ -118,10 +118,8 @@ export function wirePlansPage(doc) {
       tbody.replaceChildren();
       for (const s of result.suggestions) {
         const row = doc.createElement('tr');
-        const hh = String(Math.floor(s.utcMinutes / 60)).padStart(2, '0');
-        const mm = String(s.utcMinutes % 60).padStart(2, '0');
         const cells = [
-          ['UTC slot', `${hh}:${mm}`],
+          ['UTC slot', formatUtcSlot(s.utcMinutes)],
           ['Band', s.band],
           ['Distance', `${s.distanceKm.toFixed(1)} km`],
           ['Flag', s.flag],

@@ -406,3 +406,21 @@ export function validatePlanWindows(plan) {
     scope: 'day/night agreement at the plan slot from the stored flags; no propagation claim'
   };
 }
+
+
+export function formatUtcSlot(utcMinutes) {
+  if (!Number.isInteger(utcMinutes) || utcMinutes < 0 || utcMinutes >= 1440) {
+    return '(invalid)';
+  }
+  const hh = String(Math.floor(utcMinutes / 60)).padStart(2, '0');
+  const mm = String(utcMinutes % 60).padStart(2, '0');
+  return hh + ':' + mm;
+}
+
+export function formatWindowRange(startMinutes, endMinutes) {
+  if (!Number.isInteger(startMinutes) || !Number.isInteger(endMinutes) ||
+      startMinutes < 0 || endMinutes < 0 || startMinutes > endMinutes || endMinutes >= 1440) {
+    return '(invalid range)';
+  }
+  return formatUtcSlot(startMinutes) + '-' + formatUtcSlot(endMinutes);
+}
