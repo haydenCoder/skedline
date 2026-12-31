@@ -782,3 +782,11 @@ export function findPlanConflicts(plans) {
   return {ok: true, conflicts,
           scope: 'plans sharing the same UTC date and minute conflict regardless of band'};
 }
+
+
+export function serializeConflictsCsv(conflicts) {
+  if (!Array.isArray(conflicts)) throw new TypeError('conflicts are required.');
+  const header = 'utc_date,utc_minutes,ids';
+  const lines = conflicts.map(c => [c.utcDate, c.utcMinutes, c.ids.join(';')].join(','));
+  return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}

@@ -359,3 +359,12 @@ shapes are rejected without coercion.
 
 `npm test` runs 115 tests (the 112 prior plus three conflict tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 3.3.0 conflicts CSV export
+
+`serializeConflictsCsv` emits the fixed-header `utc_date,utc_minutes,ids` table with
+semicolon-joined conflicting plan ids, in the tested date/minute order. No conflicts give
+header only; non-array input is rejected without coercion.
+
+`npm test` runs 118 tests (the 115 prior plus three CSV tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
