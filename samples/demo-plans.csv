@@ -1,0 +1,3 @@
+id,utc_date,utc_minutes,band,distance_km,bearing_deg,from_day_night,to_day_night
+sked-1,2027-01-01,600,20m,808.455,294.488,day,day
+sked-2,2027-01-01,1200,40m,808.455,294.488,night,night
