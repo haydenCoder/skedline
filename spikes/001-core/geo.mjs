@@ -638,3 +638,15 @@ export function compassPoint(bearingDeg) {
   const index = Math.round(normalized / 45) % 8;
   return COMPASS_8[index];
 }
+
+
+export function filterPlansByBand(plans, band) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  if (typeof band !== 'string' || !band.trim()) {
+    return {ok: false, reason: 'band must be a non-empty string.'};
+  }
+  const target = band.trim().toUpperCase();
+  const kept = plans.filter(p => p && typeof p.band === 'string' && p.band.trim().toUpperCase() === target);
+  return {ok: true, plans: kept,
+          scope: 'case-insensitive exact band match over the stored plans'};
+}

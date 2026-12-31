@@ -267,3 +267,12 @@ non-finite numbers with an explicit `(invalid)` marker.
 
 `npm test` runs 91 tests (the 88 prior plus three compass tests). Solar geometry on
 entered values - not a propagation forecast or a completion promise.
+
+## 2.3.0 band filter for plans
+
+`filterPlansByBand` keeps the stored plans whose band matches the entered one
+case-insensitively; no match yields an empty list, and an empty or non-string band or
+non-array input is rejected without coercion.
+
+`npm test` runs 94 tests (the 91 prior plus three filter tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
