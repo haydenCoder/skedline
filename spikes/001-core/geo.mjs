@@ -853,3 +853,21 @@ export function hourlyPlanHistogram(plans) {
   return {ok: true, rows, totalPlans: plans.length,
           scope: 'plans per UTC hour over the stored plans'};
 }
+
+
+export function planBandCounts(plans) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const counts = new Map();
+  for (const p of plans) {
+    if (!p || typeof p.band !== 'string' || !p.band.trim()) {
+      return {ok: false, reason: 'every plan needs a non-empty band string.'};
+    }
+    const band = p.band.trim();
+    counts.set(band, (counts.get(band) || 0) + 1);
+  }
+  const rows = Array.from(counts.entries())
+    .map(([band, count]) => ({ band, count }))
+    .sort((a, b) => b.count - a.count || a.band.localeCompare(b.band));
+  return {ok: true, rows, totalPlans: plans.length, distinctBands: counts.size,
+          scope: 'plans per band over the stored plans'};
+}

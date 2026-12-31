@@ -395,3 +395,12 @@ total plan count. Plans without a valid integer slot are rejected without coerci
 
 `npm test` runs 127 tests (the 124 prior plus three histogram tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 3.7.0 plan band counts
+
+`planBandCounts` counts the stored plans per band, sorted by descending count then band
+name, with the total plan count and distinct band count. Plans without a non-empty band
+are rejected without coercion.
+
+`npm test` runs 129 tests (the 127 prior plus two count tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
