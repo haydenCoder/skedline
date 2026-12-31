@@ -404,3 +404,12 @@ are rejected without coercion.
 
 `npm test` runs 129 tests (the 127 prior plus two count tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 3.8.0 band counts CSV
+
+`serializeBandCountsCsv` emits the fixed-header `band,count` table from the plan band
+count rows in the tested descending-count order. Empty rows give header only; non-array
+input is rejected without coercion.
+
+`npm test` runs 132 tests (the 129 prior plus three CSV tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

@@ -871,3 +871,11 @@ export function planBandCounts(plans) {
   return {ok: true, rows, totalPlans: plans.length, distinctBands: counts.size,
           scope: 'plans per band over the stored plans'};
 }
+
+
+export function serializeBandCountsCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('band count rows are required.');
+  const header = 'band,count';
+  const lines = rows.map(r => [r.band, String(r.count)].join(','));
+  return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}
