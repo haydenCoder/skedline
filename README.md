@@ -313,3 +313,13 @@ minutes. Mixed buckets and unmatched slots are reported as outside, never coerce
 
 `npm test` runs 104 tests (the 101 prior plus three window tests). Solar geometry on
 entered values - not a propagation forecast or a completion promise.
+
+## 2.8.0 human-readable plans CSV
+
+`serializePlanCsvReadable` emits the plans with zero-padded `HH:MM` slots and the
+day/night window label per row, under the fixed header
+`id,utc_date,utc_slot,band,distance_km,bearing_deg,window_label`. Empty lists give header
+only; beyond-MAX_PLANS lists and missing ids are rejected without coercion.
+
+`npm test` runs 107 tests (the 104 prior plus three readable-CSV tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

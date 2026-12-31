@@ -713,3 +713,23 @@ export function planInCommonWindow(plan, {from, to, stepMinutes = 30} = {}) {
   return {ok: true, inWindow: false, windowFlag: null, slotMinutes: slot,
           scope: 'the plan slot bucket lies outside every common window (mixed or unmatched)'};
 }
+
+
+export function serializePlanCsvReadable(plans) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  if (plans.length > MAX_PLANS) {
+    return {ok: false, reason: 'plan lists are bounded to ' + MAX_PLANS + ' plans before export.'};
+  }
+  const header = 'id,utc_date,utc_slot,band,distance_km,bearing_deg,window_label';
+  const lines = [header];
+  for (const p of plans) {
+    if (!p || typeof p.id !== 'string' || !p.id.trim()) {
+      return {ok: false, reason: 'every plan needs a non-empty id before export.'};
+    }
+    lines.push([
+      p.id, p.utcDate, formatUtcSlot(p.utcMinutes), p.band,
+      p.distanceKm.toFixed(3), p.bearingDeg.toFixed(3), planWindowLabel(p)
+    ].join(','));
+  }
+  return {ok: true, csv: lines.join('\n') + '\n'};
+}
