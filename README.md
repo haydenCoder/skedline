@@ -422,3 +422,13 @@ round trip (test pinned).
 
 `npm test` runs 135 tests (the 132 prior plus three JSON tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 4.0.0 spread CSV export
+
+`serializeSpreadCsv` emits the fixed-header
+`utc_date,count,first_slot,last_slot,spread_minutes` table with zero-padded `HH:MM` slot
+bounds per date. Empty rows give header only; non-array input is rejected without
+coercion.
+
+`npm test` runs 138 tests (the 135 prior plus three CSV tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

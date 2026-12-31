@@ -896,3 +896,14 @@ export function serializeConflictsJson(conflicts, meta = {}) {
     }
   };
 }
+
+
+export function serializeSpreadCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('spread rows are required.');
+  const header = 'utc_date,count,first_slot,last_slot,spread_minutes';
+  const lines = rows.map(r => [
+    r.utcDate, String(r.count), formatUtcSlot(r.firstMinutes),
+    formatUtcSlot(r.lastMinutes), String(r.spreadMinutes)
+  ].join(','));
+  return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}
