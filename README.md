@@ -167,3 +167,13 @@ at minute 490 on 2027-01-01). Invalid inputs are rejected without coercion.
 
 `npm test` runs 60 tests (the 57 prior plus three nearest tests). Solar geometry on entered
 values - not a propagation forecast or a completion promise.
+
+## 1.3.0 plan deduplication
+
+`dedupePlans` collapses plans that share the same UTC date, UTC minute and band (the first
+id wins, the removed count is reported) while never collapsing different minutes or bands.
+Invalid shapes are rejected without coercion.
+
+`npm test` runs 66 tests (the 60 prior plus three dedup tests plus three rebuild/round-trip
+tests). Bounded planning arithmetic on entered values - not a propagation forecast or a
+completion promise.

@@ -454,3 +454,25 @@ export function nearestMatchingSlot({from, to, utcDate, afterMinutes = 0} = {}) 
   }
   return {ok: false, reason: 'no matching slot at or after ' + afterMinutes + ' on ' + utcDate + '.'};
 }
+
+
+export function dedupePlans(plans) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const seen = new Map();
+  const out = [];
+  let removed = 0;
+  for (const p of plans) {
+    if (!p || typeof p !== 'object' || !p.utcDate || !Number.isInteger(p.utcMinutes) || typeof p.band !== 'string') {
+      return {ok: false, reason: 'every plan needs utcDate, integer utcMinutes and a band string.'};
+    }
+    const key = p.utcDate + '\u0000' + p.utcMinutes + '\u0000' + p.band;
+    if (seen.has(key)) {
+      removed += 1;
+      continue;
+    }
+    seen.set(key, true);
+    out.push(p);
+  }
+  return {ok: true, plans: out, removed,
+          scope: 'plans deduplicated by utcDate+utcMinutes+band; the first id wins'};
+}
