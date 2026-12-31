@@ -198,8 +198,8 @@ export function buildSkedPlan({id, band, utcMinutes, utcDate, from, to} = {}) {
       band: band.trim(),
       distanceKm: Number(distanceKm.toFixed(3)),
       bearingDeg: Number(bearingDeg.toFixed(3)),
-      fromDayNight: dayNightFlag(from.latDeg, from.lonDeg, utcDate),
-      toDayNight: dayNightFlag(to.latDeg, to.lonDeg, utcDate)
+      fromDayNight: dayNightFlag(from.latDeg, from.lonDeg, utcDate, utcMinutes),
+      toDayNight: dayNightFlag(to.latDeg, to.lonDeg, utcDate, utcMinutes)
     }
   };
 }
@@ -504,4 +504,15 @@ export function serializeElevationCsv(rows) {
   const header = 'grid,utc_minutes,elevation_deg';
   const lines = rows.map(r => [r.gridText, r.utcMinutes, r.elevationDeg.toFixed(3)].join(','));
   return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}
+
+
+export function planWindowLabel(plan) {
+  if (!plan || typeof plan !== 'object' ||
+      typeof plan.fromDayNight === 'undefined' || typeof plan.toDayNight === 'undefined') {
+    return '(invalid plan)';
+  }
+  const flagA = typeof plan.fromDayNight === 'object' && plan.fromDayNight !== null ? plan.fromDayNight.flag : plan.fromDayNight;
+  const flagB = typeof plan.toDayNight === 'object' && plan.toDayNight !== null ? plan.toDayNight.flag : plan.toDayNight;
+  return flagA + '/' + flagB;
 }

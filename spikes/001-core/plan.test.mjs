@@ -18,8 +18,8 @@ test('plan records day/night at both stations from the machine solar flag', () =
   const r = buildSkedPlan({band: '20m', utcMinutes: 600, from: gridA, to: gridB, utcDate: '2027-01-01'});
   assert.equal(r.ok, true);
   // 10:00 UTC in January: Munich is in daylight (sunrise ~7-8 UTC), London borderline day
-  assert.equal(r.plan.fromDayNight.flag, dayNightFlag(gridA.latDeg, gridA.lonDeg, '2027-01-01').flag);
-  assert.equal(r.plan.toDayNight.flag, dayNightFlag(gridB.latDeg, gridB.lonDeg, '2027-01-01').flag);
+  assert.equal(r.plan.fromDayNight.flag, dayNightFlag(gridA.latDeg, gridA.lonDeg, '2027-01-01', 600).flag);
+  assert.equal(r.plan.toDayNight.flag, dayNightFlag(gridB.latDeg, gridB.lonDeg, '2027-01-01', 600).flag);
   assert.equal(r.plan.distanceKm > 700 && r.plan.distanceKm < 900, true, 'distance ' + r.plan.distanceKm);
 });
 

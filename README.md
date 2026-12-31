@@ -196,3 +196,16 @@ rejected without coercion.
 
 `npm test` runs 71 tests (the 68 prior plus three CSV tests). Solar geometry on entered
 values - not a propagation forecast or a completion promise.
+
+## 1.6.0 minute-accurate plan flags (real bug fix) and window labels
+
+The round-trip tests exposed a genuine defect: `buildSkedPlan` computed its day/night
+flags from midnight instead of the plan's own slot, so every plan recorded the same
+midnight flags regardless of its UTC minute. Fixed by passing the slot minute into the
+solar model; the machine-verified fixtures now show slot 600 as day/day and minute 460 as
+the day/night dawn boundary for JN58gx-IO91wm. `planWindowLabel` renders the pair as
+`flagA/flagB` for CSV and page use, and invalid plans are labelled explicitly.
+
+`npm test` runs 74 tests (the 71 prior plus the label tests, with the three flag fixtures
+re-derived against the corrected model). Solar geometry on entered values - not a
+propagation forecast or a completion promise.

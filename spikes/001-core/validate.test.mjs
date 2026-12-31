@@ -6,13 +6,13 @@ const a = parseGrid('JN58gx');
 const b = parseGrid('IO91wm');
 
 test('a plan whose slot is day/night at both stations validates cleanly', () => {
-  // machine-derived: slot 600 is night at both stations for these grids in January
+  // machine-derived after the minute-accurate fix: slot 600 is day at both stations
   const p = buildSkedPlan({band: '20m', utcMinutes: 600, from: a, to: b, utcDate: '2027-01-01', id: 'x'});
   const r = validatePlanWindows(p.plan);
   assert.equal(r.ok, true, r.reason || '');
   assert.equal(r.valid, true);
-  assert.equal(r.flagA, 'night');
-  assert.equal(r.flagB, 'night');
+  assert.equal(r.flagA, 'day');
+  assert.equal(r.flagB, 'day');
 });
 
 test('a plan in a mixed slot is flagged but not rejected', () => {
