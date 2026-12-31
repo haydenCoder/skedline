@@ -879,3 +879,20 @@ export function serializeBandCountsCsv(rows) {
   const lines = rows.map(r => [r.band, String(r.count)].join(','));
   return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
 }
+
+
+export function serializeConflictsJson(conflicts, meta = {}) {
+  if (!Array.isArray(conflicts)) return {ok: false, reason: 'conflicts must be an array.'};
+  return {
+    ok: true,
+    json: {
+      schema: 'skedline.conflicts.1',
+      page: typeof meta.page === 'string' ? meta.page : 'skedline-app',
+      conflicts,
+      limitations: [
+        'Plans sharing the same UTC date and minute conflict regardless of band.',
+        'Not a propagation forecast, a coverage map or a promise any sked completes.'
+      ]
+    }
+  };
+}

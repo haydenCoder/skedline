@@ -413,3 +413,12 @@ input is rejected without coercion.
 
 `npm test` runs 132 tests (the 129 prior plus three CSV tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 3.9.0 pinned conflicts JSON
+
+The plan conflicts export as real JSON with schema `skedline.conflicts.1` and the honest
+limitation strings. Non-array input is rejected and the JSON is stable under a stringify
+round trip (test pinned).
+
+`npm test` runs 135 tests (the 132 prior plus three JSON tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
