@@ -136,12 +136,21 @@ export function solarDeclinationDeg(utcDate) {
 // Day or night from the low-precision declination and the local solar hour
 // angle: 15 deg/hour from UTC plus the east-positive longitude, so a station
 // keeps its own position of the sun rather than the prime meridian's.
-export function dayNightFlag(latDeg, lonDeg, utcDate) {
+export function dayNightFlag(latDeg, lonDeg, utcDate, utcMinutes = null) {
   if (!Number.isFinite(latDeg) || Math.abs(latDeg) > 90) throw new RangeError('Latitude must stay between -90 and 90 degrees.');
   if (!Number.isFinite(lonDeg) || Math.abs(lonDeg) > 180) throw new RangeError('Longitude must stay between -180 and 180 degrees.');
   const date = asUtcDate(utcDate);
+  let hourFloat;
+  if (utcMinutes === null) {
+    hourFloat = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+  } else {
+    if (!Number.isInteger(utcMinutes) || utcMinutes < 0 || utcMinutes >= 1440) {
+      throw new RangeError('utcMinutes must be an integer between 0 and 1439.');
+    }
+    hourFloat = utcMinutes / 60;
+  }
   const declination = solarDeclinationDeg(date) * DEG;
-  const hourAngleDeg = 15 * ((date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600) - 12) + lonDeg;
+  const hourAngleDeg = 15 * (hourFloat - 12) + lonDeg;
   const cosZenith = Math.sin(latDeg * DEG) * Math.sin(declination) + Math.cos(latDeg * DEG) * Math.cos(declination) * Math.cos(hourAngleDeg * DEG);
   const flag = cosZenith > 0 ? 'day' : 'night';
   return { flag, method: SOLAR_APPROXIMATION };
@@ -222,4 +231,33 @@ export function restorePlan(plans, id) {
   const plan = plans.find(p => p && p.id === id);
   if (!plan) return {ok: false, reason: 'no plan with id ' + String(id) + '.'};
   return {ok: true, plan};
+}
+
+
+export function commonWindows({from, to, utcDate, stepMinutes = 30} = {}) {
+  if (!from || !Number.isFinite(from.latDeg) || !to || !Number.isFinite(to.latDeg)) {
+    return {ok: false, reason: 'two parsed grid points are required.'};
+  }
+  if (typeof utcDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(utcDate)) {
+    return {ok: false, reason: 'utcDate must be YYYY-MM-DD.'};
+  }
+  if (!Number.isInteger(stepMinutes) || stepMinutes < 1 || stepMinutes > 60 || 1440 % stepMinutes !== 0) {
+    return {ok: false, reason: 'stepMinutes must divide 1440 evenly (1-60).'};
+  }
+  const windows = [];
+  let current = null;
+  for (let m = 0; m < 1440; m += stepMinutes) {
+    const flagA = dayNightFlag(from.latDeg, from.lonDeg, utcDate, m);
+    const flagB = dayNightFlag(to.latDeg, to.lonDeg, utcDate, m);
+    const flag = flagA.flag === flagB.flag ? flagA.flag : 'mixed';
+    if (current && current.flag === flag) {
+      current.slots.push(m);
+    } else {
+      if (current) windows.push(current);
+      current = {flag, slots: [m]};
+    }
+  }
+  if (current) windows.push(current);
+  return {ok: true, windows, utcDate, stepMinutes,
+          scope: 'day/night agreement per slot from the same low-precision solar model; mixed slots start no window'};
 }

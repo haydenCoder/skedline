@@ -114,6 +114,21 @@
   <p class="note">Bounded planning arithmetic on entered values. Not a propagation forecast,
   a coverage map or a promise any sked completes.</p>
 </section>
+
+<section class="panel" id="windows-panel">
+  <h2>Common day/night windows</h2>
+  <p>For the two current grid centers and the selected UTC date, list the contiguous UTC
+  slots where both stations share the same day/night flag from the same low-precision solar
+  model. A slot where the flags differ is marked mixed and starts no window.</p>
+  <button id="windows-calc" type="button">Compute windows</button>
+  <div class="row"><span>Windows found</span><output id="windows-count">0</output></div>
+  <table id="windows-table" hidden>
+    <thead><tr><th>Flag</th><th>UTC slots (minutes)</th><th>Slot count</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">Solar geometry on the entered grids and date only. Not a propagation
+  forecast and no promise that any sked completes.</p>
+</section>
 </main>
 <footer>
   <p><strong>No claims:</strong> Skedline is a geometry reference. Distances, bearings, midpoint squares and
@@ -122,7 +137,7 @@
   guarantee any contact, does not measure anything on air, and does not state or imply any license,
   authorization or operating permission. The band selector is a label only. All computation runs locally in
   your browser; nothing is uploaded.</p>
-  <p><small>Skedline 0.2.0. Source and tests: the repository README.</small></p>
+  <p><small>Skedline 0.3.0. Source and tests: the repository README.</small></p>
 </footer>
 <script type="module" src="./spikes/002-app/app-view.mjs"></script>
 </body>

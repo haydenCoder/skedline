@@ -1,7 +1,7 @@
 // Page wiring for the Skedline plan builder: named sked plans with exact ids,
 // a fixed-header CSV export and an exact-id JSON restore. Every rendered value is a
 // bounded core computation; no propagation prediction or on-air claim is made.
-import {buildSkedPlan, serializePlanCsv, restorePlan, parseGrid} from '../001-core/geo.mjs';
+import {buildSkedPlan, serializePlanCsv, restorePlan, parseGrid, commonWindows} from '../001-core/geo.mjs';
 
 function element(doc, tag, text) {
   const node = doc.createElement(tag);
@@ -126,4 +126,44 @@ export function wirePlansPage(doc) {
       return result;
     }
   };
+}
+
+
+export function wireWindowsPanel(doc) {
+  const $ = id => doc.getElementById(id);
+  $('windows-calc').addEventListener('click', () => {
+    try {
+      const from = parseGrid($('plan-grid-a').value);
+      const to = parseGrid($('plan-grid-b').value);
+      const result = commonWindows({from, to, utcDate: $('plan-date').value.trim() || '2027-01-01'});
+      if (!result.ok) {
+        $('plans-error').hidden = false;
+        $('plans-error').textContent = result.reason;
+        return;
+      }
+      $('plans-error').hidden = true;
+      const tbody = $('windows-table').querySelector('tbody');
+      tbody.replaceChildren();
+      for (const w of result.windows) {
+        const row = doc.createElement('tr');
+        const cells = [
+          ['Flag', w.flag],
+          ['UTC slots', w.slots.join(', ')],
+          ['Slot count', String(w.slots.length)],
+        ];
+        for (const [label, value] of cells) {
+          const cell = doc.createElement('td');
+          cell.textContent = String(value);
+          cell.dataset.label = label;
+          row.appendChild(cell);
+        }
+        tbody.appendChild(row);
+      }
+      $('windows-table').hidden = false;
+      $('windows-count').textContent = String(result.windows.length);
+    } catch (error) {
+      $('plans-error').hidden = false;
+      $('plans-error').textContent = error.message;
+    }
+  });
 }

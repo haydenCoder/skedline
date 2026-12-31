@@ -63,3 +63,15 @@ into the form without recomputing anything.
 solar-flag parity with the existing `dayNightFlag`, the CSV contract, exact-id restore and
 duplicate rejection). Bounded planning arithmetic on entered values - not a propagation
 forecast, a coverage map or a promise any sked completes.
+
+## 0.3.0 common day/night windows
+
+The planner lists the contiguous UTC slots where both grid centers share the same day/night
+flag on the entered UTC date, using the same low-precision solar model as everything else.
+Slots where the flags differ are marked mixed and start no window. The step size must divide
+1440 evenly (1-60 minutes, default 30); windows carry their flag, their exact slot minutes
+and a count, and the machine-derived January structure for JN58gx-IO91wm is pinned by test.
+
+`npm test` runs 31 tests (the 27 prior plus four window tests: structure and contiguity,
+full-day coverage, bounded step validation and invalid-input rejection). Solar geometry on
+entered values - not a propagation forecast or a completion promise.
