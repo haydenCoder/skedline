@@ -1,7 +1,7 @@
 // Page wiring for the Skedline plan builder: named sked plans with exact ids,
 // a fixed-header CSV export and an exact-id JSON restore. Every rendered value is a
 // bounded core computation; no propagation prediction or on-air claim is made.
-import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows} from '../001-core/geo.mjs';
+import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows, suggestPlans} from '../001-core/geo.mjs';
 
 function element(doc, tag, text) {
   const node = doc.createElement(tag);
@@ -94,6 +94,49 @@ export function wirePlansPage(doc) {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1200);
+  });
+
+  $('windows-suggest').addEventListener('click', () => {
+    try {
+      const from = parseGrid($('plan-grid-a').value);
+      const to = parseGrid($('plan-grid-b').value);
+      const result = suggestPlans({
+        from, to,
+        utcDate: $('plan-date').value.trim() || '2027-01-01',
+        band: $('plan-band').value.trim() || '20m',
+        stepMinutes: 60
+      });
+      if (!result.ok) {
+        $('plans-error').hidden = false;
+        $('plans-error').textContent = result.reason;
+        return;
+      }
+      $('plans-error').hidden = true;
+      const tbody = $('suggestions-table').querySelector('tbody');
+      tbody.replaceChildren();
+      for (const s of result.suggestions) {
+        const row = doc.createElement('tr');
+        const hh = String(Math.floor(s.utcMinutes / 60)).padStart(2, '0');
+        const mm = String(s.utcMinutes % 60).padStart(2, '0');
+        const cells = [
+          ['UTC slot', `${hh}:${mm}`],
+          ['Band', s.band],
+          ['Distance', `${s.distanceKm.toFixed(1)} km`],
+          ['Flag', s.flag],
+        ];
+        for (const [label, value] of cells) {
+          const cell = doc.createElement('td');
+          cell.textContent = String(value);
+          cell.dataset.label = label;
+          row.appendChild(cell);
+        }
+        tbody.appendChild(row);
+      }
+      $('suggestions-table').hidden = false;
+    } catch (error) {
+      $('plans-error').hidden = false;
+      $('plans-error').textContent = error.message;
+    }
   });
 
   $('plans-json').addEventListener('click', () => {

@@ -287,3 +287,42 @@ export function serializePlanJson(plans, meta = {}) {
     }
   };
 }
+
+
+export function suggestPlans({from, to, utcDate, band, maxSuggestions = 3, stepMinutes = 60} = {}) {
+  if (typeof band !== 'string' || !band.trim()) {
+    return {ok: false, reason: 'band is required.'};
+  }
+  if (!Number.isInteger(maxSuggestions) || maxSuggestions < 1 || maxSuggestions > 10) {
+    return {ok: false, reason: 'maxSuggestions must be an integer between 1 and 10.'};
+  }
+  const windows = commonWindows({from, to, utcDate, stepMinutes});
+  if (!windows.ok) return windows;
+  const candidates = windows.windows.filter(w => w.flag === 'day' || w.flag === 'night');
+  // spread across windows: pick the middle slot of each window in order, then wrap
+  const suggestions = [];
+  let round = 0;
+  while (suggestions.length < maxSuggestions) {
+    let added = false;
+    for (const w of candidates) {
+      if (suggestions.length >= maxSuggestions) break;
+      const index = Math.min(round, w.slots.length - 1);
+      const utcMinutes = w.slots[index];
+      if (suggestions.some(s => s.utcMinutes === utcMinutes)) continue;
+      const flagA = dayNightFlag(from.latDeg, from.lonDeg, utcDate, utcMinutes);
+      suggestions.push({
+        utcDate,
+        utcMinutes,
+        band: band.trim(),
+        flag: flagA.flag,
+        distanceKm: Number(haversineDistanceKm(from, to).toFixed(3)),
+        bearingDeg: Number(initialBearingDeg(from, to).toFixed(3))
+      });
+      added = true;
+    }
+    if (!added) break;
+    round += 1;
+  }
+  return {ok: true, suggestions, utcDate, stepMinutes,
+          scope: 'suggestions from the computed common windows; no propagation prediction or completion promise'};
+}

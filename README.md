@@ -86,3 +86,15 @@ pinned).
 
 `npm test` runs 35 tests (the 31 prior plus four export tests). Bounded planning arithmetic
 on entered values - not a propagation forecast or a completion promise.
+
+## 0.5.0 slot suggestions from common windows
+
+The windows panel gains bounded suggestions: for the entered grids, UTC date and band, up
+to ten suggested UTC slots are drawn from the computed common day/night windows (never from
+mixed slots), each carrying the machine-computed distance and bearing to the same precision
+as the plan builder. `maxSuggestions` must lie between 1 and 10 (default 3) and duplicate
+UTC minutes are impossible by construction.
+
+`npm test` runs 39 tests (the 35 prior plus four suggestion tests: real-window provenance,
+bounded count with default, duplicate-free selection and invalid-input rejection). Solar
+geometry on entered values - not a propagation forecast or a completion promise.

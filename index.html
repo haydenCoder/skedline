@@ -122,6 +122,11 @@
   slots where both stations share the same day/night flag from the same low-precision solar
   model. A slot where the flags differ is marked mixed and starts no window.</p>
   <button id="windows-calc" type="button">Compute windows</button>
+  <button id="windows-suggest" type="button">Suggest slots</button>
+  <table id="suggestions-table" hidden>
+    <thead><tr><th>UTC slot</th><th>Band</th><th>Distance</th><th>Flag</th></tr></thead>
+    <tbody></tbody>
+  </table>
   <div class="row"><span>Windows found</span><output id="windows-count">0</output></div>
   <table id="windows-table" hidden>
     <thead><tr><th>Flag</th><th>UTC slots (minutes)</th><th>Slot count</th></tr></thead>
@@ -138,7 +143,7 @@
   guarantee any contact, does not measure anything on air, and does not state or imply any license,
   authorization or operating permission. The band selector is a label only. All computation runs locally in
   your browser; nothing is uploaded.</p>
-  <p><small>Skedline 0.4.0. Source and tests: the repository README.</small></p>
+  <p><small>Skedline 0.5.0. Source and tests: the repository README.</small></p>
 </footer>
 <script type="module" src="./spikes/002-app/app-view.mjs"></script>
 </body>
