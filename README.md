@@ -378,3 +378,12 @@ existing tests.
 
 `npm test` runs 121 tests (the 118 prior plus three single-plan tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 3.5.0 windows CSV export
+
+`serializeWindowsCsv` emits the fixed-header `flag,first_slot,last_slot,slot_count` table
+with zero-padded `HH:MM` slot bounds per window. Empty windows give header only; non-array
+input is rejected without coercion.
+
+`npm test` runs 124 tests (the 121 prior plus three CSV tests). Solar geometry on entered
+values - not a propagation forecast or a completion promise.

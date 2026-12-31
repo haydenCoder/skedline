@@ -824,3 +824,14 @@ export function restorePlanFromJson(payload) {
   }
   return {ok: true, plan: parsed.plan, scope: 'exact restore from the single-plan JSON'};
 }
+
+
+export function serializeWindowsCsv(windows) {
+  if (!Array.isArray(windows)) throw new TypeError('windows are required.');
+  const header = 'flag,first_slot,last_slot,slot_count';
+  const lines = windows.map(w => [
+    w.flag, formatUtcSlot(w.slots[0]), formatUtcSlot(w.slots[w.slots.length - 1]),
+    String(w.slots.length)
+  ].join(','));
+  return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}
