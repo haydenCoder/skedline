@@ -238,3 +238,13 @@ finite distances are dropped.
 
 `npm test` runs 82 tests (the 79 prior plus three filter tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 2.0.0 labeled plans JSON
+
+`serializePlanJsonWithLabels` exports the plans with a per-plan `windowLabel` (the
+day/night flag pair from the record itself) at schema `skedline.plans.3`, bounded to
+MAX_PLANS, with the honest limitation strings. Non-array input is rejected and the JSON is
+stable under a stringify round trip (test pinned).
+
+`npm test` runs 85 tests (the 82 prior plus three label tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

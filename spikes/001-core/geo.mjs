@@ -576,3 +576,25 @@ export function filterPlansByDistance(plans, {minKm = null, maxKm = null} = {}) 
   return {ok: true, plans: kept,
           scope: 'inclusive distance bounds over the stored plans; plans without finite distances are dropped'};
 }
+
+
+export function serializePlanJsonWithLabels(plans, meta = {}) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  if (plans.length > MAX_PLANS) {
+    return {ok: false, reason: 'plan lists are bounded to ' + MAX_PLANS + ' plans before export.'};
+  }
+  const labeled = plans.map(p => ({ ...p, windowLabel: planWindowLabel(p) }));
+  return {
+    ok: true,
+    json: {
+      schema: 'skedline.plans.3',
+      page: typeof meta.page === 'string' ? meta.page : 'skedline-app',
+      plans: labeled,
+      limitations: [
+        'Bounded planning arithmetic on entered values.',
+        'Not a propagation forecast, a coverage map or a promise any sked completes.',
+        'windowLabel is the day/night flag pair from the plan record itself.'
+      ]
+    }
+  };
+}
