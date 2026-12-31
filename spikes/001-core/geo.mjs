@@ -432,3 +432,25 @@ export function formatWindowRange(startMinutes, endMinutes) {
   }
   return formatUtcSlot(startMinutes) + '-' + formatUtcSlot(endMinutes);
 }
+
+
+export function nearestMatchingSlot({from, to, utcDate, afterMinutes = 0} = {}) {
+  if (!from || !Number.isFinite(from.latDeg) || !to || !Number.isFinite(to.latDeg)) {
+    return {ok: false, reason: 'two parsed grid points are required.'};
+  }
+  if (typeof utcDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(utcDate)) {
+    return {ok: false, reason: 'utcDate must be YYYY-MM-DD.'};
+  }
+  if (!Number.isInteger(afterMinutes) || afterMinutes < 0 || afterMinutes >= 1440) {
+    return {ok: false, reason: 'afterMinutes must be an integer between 0 and 1439.'};
+  }
+  for (let m = afterMinutes; m < 1440; m += 1) {
+    const flagA = dayNightFlag(from.latDeg, from.lonDeg, utcDate, m);
+    const flagB = dayNightFlag(to.latDeg, to.lonDeg, utcDate, m);
+    if (flagA.flag === flagB.flag) {
+      return {ok: true, utcMinutes: m, flag: flagA.flag,
+              scope: 'first minute at or after afterMinutes where both stations share the same solar flag'};
+    }
+  }
+  return {ok: false, reason: 'no matching slot at or after ' + afterMinutes + ' on ' + utcDate + '.'};
+}

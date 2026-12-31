@@ -157,3 +157,13 @@ responsive and the exports deterministic.
 
 `npm test` runs 57 tests (the 54 prior plus three limit tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 1.2.0 nearest matching slot
+
+`nearestMatchingSlot` scans minute by minute from a caller-supplied time and returns the
+first minute where both stations share the same solar flag, with the machine-derived
+JN58gx/IO91wm boundaries pinned by test (0 and 1439 are night/night; the day window starts
+at minute 490 on 2027-01-01). Invalid inputs are rejected without coercion.
+
+`npm test` runs 60 tests (the 57 prior plus three nearest tests). Solar geometry on entered
+values - not a propagation forecast or a completion promise.
