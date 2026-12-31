@@ -120,3 +120,13 @@ restore -> JSON) is byte-stable and pinned by test.
 
 `npm test` runs 47 tests (the 43 prior plus four JSON-restore tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 0.8.0 plan window validation
+
+A bounded validator reports whether a stored plan's slot has matching day/night flags at
+both stations: `valid` is true only when the flags agree, and the flags themselves are
+normalized from objects or restored strings to plain day/night/mixed values. Invalid plan
+shapes are rejected without coercion.
+
+`npm test` runs 50 tests (the 47 prior plus three validation tests). Solar geometry on
+entered values - not a propagation forecast or a completion promise.

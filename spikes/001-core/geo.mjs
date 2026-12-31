@@ -388,3 +388,21 @@ export function restorePlansFromJson(payload) {
   }
   return {ok: true, plans, scope: 'exact-id restore from the pinned plans JSON'};
 }
+
+
+export function validatePlanWindows(plan) {
+  if (!plan || typeof plan !== 'object' ||
+      !Number.isInteger(plan.utcMinutes) || typeof plan.utcDate !== 'string' ||
+      typeof plan.fromDayNight === 'undefined') {
+    return {ok: false, reason: 'a built sked plan is required.'};
+  }
+  const flagA = typeof plan.fromDayNight === 'object' && plan.fromDayNight !== null ? plan.fromDayNight.flag : plan.fromDayNight;
+  const flagB = typeof plan.toDayNight === 'object' && plan.toDayNight !== null ? plan.toDayNight.flag : plan.toDayNight;
+  return {
+    ok: true,
+    valid: flagA === flagB,
+    flagA,
+    flagB,
+    scope: 'day/night agreement at the plan slot from the stored flags; no propagation claim'
+  };
+}
