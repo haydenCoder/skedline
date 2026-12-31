@@ -294,3 +294,13 @@ or grids are rejected without coercion.
 
 `npm test` runs 99 tests (the 97 prior plus two elevation tests). Solar geometry on
 entered values - not a propagation forecast or a completion promise.
+
+## 2.6.0 dual-export agreement
+
+Round-trip tests now pin that the CSV and JSON exports of the same plan agree on every
+numeric field (distance, bearing, minutes, band) and that both restore routes rebuild
+identical geometry through `buildSkedPlan`. The suite is the authority for the export
+contracts.
+
+`npm test` runs 101 tests (the 99 prior plus two agreement tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
