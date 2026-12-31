@@ -110,3 +110,13 @@ pinned by test.
 
 `npm test` runs 43 tests (the 39 prior plus four restore tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 0.7.0 exact-id JSON restore
+
+The plans JSON round-trips too: `restorePlansFromJson` reads the exported
+`skedline.plans.2` payload back into exact plan records, rejecting broken JSON, wrong
+schemas and non-object plans without coercion. The full round trip (plan -> JSON ->
+restore -> JSON) is byte-stable and pinned by test.
+
+`npm test` runs 47 tests (the 43 prior plus four JSON-restore tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

@@ -366,3 +366,25 @@ export function restorePlanFromCsv(csv) {
   }
   return {ok: true, plans, scope: 'exact-id restore from the fixed-header plans CSV'};
 }
+
+
+export function restorePlansFromJson(payload) {
+  if (typeof payload !== 'string') return {ok: false, reason: 'the JSON payload must be text.'};
+  let parsed;
+  try {
+    parsed = JSON.parse(payload);
+  } catch (error) {
+    return {ok: false, reason: 'the JSON payload does not parse: ' + error.message};
+  }
+  if (!parsed || parsed.schema !== 'skedline.plans.2' || !Array.isArray(parsed.plans)) {
+    return {ok: false, reason: 'unexpected schema; expected skedline.plans.2 with a plans array.'};
+  }
+  const plans = [];
+  for (const p of parsed.plans) {
+    if (!p || typeof p !== 'object' || Array.isArray(p)) {
+      return {ok: false, reason: 'every plan must be an object.'};
+    }
+    plans.push(p);
+  }
+  return {ok: true, plans, scope: 'exact-id restore from the pinned plans JSON'};
+}
