@@ -48,3 +48,18 @@ Grid validation accepts exactly 4, 6 or 8 character Maidenhead strings (letters 
 - The haversine, initial-bearing and great-circle midpoint formulas are the standard spherical-geometry forms on a mean Earth radius.
 - The day/night flag uses the common low-precision solar declination cosine approximation, labelled as such everywhere it appears.
 - Development and review were tool-assisted. The numerical and browser claims here describe actual repository code and executed verification, not a purported radio trial.
+
+## 0.2.0 named sked plans
+
+The planner gains a bounded plan builder: each sked is stored under a caller-chosen exact id
+with its UTC date, UTC slot (0-1439 minutes, validated), band, the computed great-circle
+distance between the two grid centers, and the day/night flags at both centers from the same
+low-precision solar model as the slot table. Duplicate ids are rejected; the CSV export uses
+the fixed header `id,utc_date,utc_minutes,band,distance_km,bearing_deg,from_day_night,to_day_night`
+with comma-free plain-text ids and bands, and an exact-id restore reads a stored plan back
+into the form without recomputing anything.
+
+`npm test` runs 27 tests (the 0.1.0 geometry and slot tests plus five plan tests: validation,
+solar-flag parity with the existing `dayNightFlag`, the CSV contract, exact-id restore and
+duplicate rejection). Bounded planning arithmetic on entered values - not a propagation
+forecast, a coverage map or a promise any sked completes.

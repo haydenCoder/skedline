@@ -164,3 +164,62 @@ function asUtcDate(value) {
 }
 
 export { EARTH_RADIUS_KM, SOLAR_APPROXIMATION };
+
+
+export function buildSkedPlan({id, band, utcMinutes, utcDate, from, to} = {}) {
+  if (typeof band !== 'string' || !band.trim()) return {ok: false, reason: 'band is required.'};
+  if (!Number.isInteger(utcMinutes) || utcMinutes < 0 || utcMinutes >= 1440) {
+    return {ok: false, reason: 'utcMinutes must be an integer between 0 and 1439.'};
+  }
+  if (typeof utcDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(utcDate)) {
+    return {ok: false, reason: 'utcDate must be YYYY-MM-DD.'};
+  }
+  if (!from || !to || !Number.isFinite(from.latDeg) || !Number.isFinite(to.latDeg)) {
+    return {ok: false, reason: 'two parsed grid points are required.'};
+  }
+  const trimmedId = typeof id === 'string' && id.trim() ? id.trim() : null;
+  const distanceKm = haversineDistanceKm(from, to);
+  const bearingDeg = initialBearingDeg(from, to);
+  return {
+    ok: true,
+    plan: {
+      id: trimmedId,
+      utcDate,
+      utcMinutes,
+      band: band.trim(),
+      distanceKm: Number(distanceKm.toFixed(3)),
+      bearingDeg: Number(bearingDeg.toFixed(3)),
+      fromDayNight: dayNightFlag(from.latDeg, from.lonDeg, utcDate),
+      toDayNight: dayNightFlag(to.latDeg, to.lonDeg, utcDate)
+    }
+  };
+}
+
+const PLAN_CSV_HEADER = 'id,utc_date,utc_minutes,band,distance_km,bearing_deg,from_day_night,to_day_night';
+
+export function serializePlanCsv(plans) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const ids = new Set();
+  for (const p of plans) {
+    if (!p || typeof p.id !== 'string' || !p.id.trim()) {
+      return {ok: false, reason: 'every plan needs a non-empty id before export.'};
+    }
+    if (ids.has(p.id)) return {ok: false, reason: 'duplicate plan id ' + p.id + '.'};
+    ids.add(p.id);
+    if (/[",\r\n]/.test(p.id) || /[",\r\n]/.test(p.band)) {
+      return {ok: false, reason: 'plan ids and bands must stay comma-free, quote-free plain text.'};
+    }
+  }
+  const lines = plans.map(p => [
+    p.id, p.utcDate, p.utcMinutes, p.band, p.distanceKm.toFixed(3), p.bearingDeg.toFixed(3),
+    p.fromDayNight, p.toDayNight
+  ].join(','));
+  return {ok: true, csv: PLAN_CSV_HEADER + '\n' + lines.join('\n') + (lines.length ? '\n' : '')};
+}
+
+export function restorePlan(plans, id) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const plan = plans.find(p => p && p.id === id);
+  if (!plan) return {ok: false, reason: 'no plan with id ' + String(id) + '.'};
+  return {ok: true, plan};
+}

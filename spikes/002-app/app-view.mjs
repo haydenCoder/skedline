@@ -138,3 +138,10 @@ if (typeof document !== 'undefined') {
 }
 
 export {MAX_SLOTS, SLOT_STEP_MINUTES, BAND_LABELS, SKED_LIMITATIONS};
+
+
+import {wirePlansPage} from '../003-plans/plans-page.mjs';
+
+if (typeof document !== 'undefined' && document.getElementById('plans-panel')) {
+  wirePlansPage(document);
+}
