@@ -148,3 +148,12 @@ table both render through it, so no page path can produce a wrapped or mangled t
 
 `npm test` runs 54 tests (the 50 prior plus four formatting tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 1.1.0 bounded plan lists
+
+Plan exports (CSV and JSON) reject lists beyond the exported `MAX_PLANS` bound of 100 with
+the limit named in the reason; exactly 100 plans serialize fine. This keeps the page
+responsive and the exports deterministic.
+
+`npm test` runs 57 tests (the 54 prior plus three limit tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

@@ -206,8 +206,13 @@ export function buildSkedPlan({id, band, utcMinutes, utcDate, from, to} = {}) {
 
 const PLAN_CSV_HEADER = 'id,utc_date,utc_minutes,band,distance_km,bearing_deg,from_day_night,to_day_night';
 
+export const MAX_PLANS = 100;
+
 export function serializePlanCsv(plans) {
   if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  if (plans.length > MAX_PLANS) {
+    return {ok: false, reason: 'plan lists are bounded to ' + MAX_PLANS + ' plans before export.'};
+  }
   const ids = new Set();
   for (const p of plans) {
     if (!p || typeof p.id !== 'string' || !p.id.trim()) {
@@ -266,6 +271,9 @@ export function commonWindows({from, to, utcDate, stepMinutes = 30} = {}) {
 
 export function serializePlanJson(plans, meta = {}) {
   if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  if (plans.length > MAX_PLANS) {
+    return {ok: false, reason: 'plan lists are bounded to ' + MAX_PLANS + ' plans before export.'};
+  }
   const ids = new Set();
   for (const p of plans) {
     if (!p || typeof p.id !== 'string' || !p.id.trim()) {
