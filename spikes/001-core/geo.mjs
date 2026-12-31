@@ -552,3 +552,27 @@ export function importPlansFromCsv(csv) {
   return { ok: true, plans: deduped.plans, removed: deduped.removed,
            scope: 'restore + dedupe in one bounded step (dedupePlans semantics: first id wins)' };
 }
+
+
+export function filterPlansByDistance(plans, {minKm = null, maxKm = null} = {}) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const min = minKm === null ? null : Number(minKm);
+  const max = maxKm === null ? null : Number(maxKm);
+  if (min !== null && (!Number.isFinite(min) || min < 0)) {
+    return {ok: false, reason: 'minKm must be a non-negative finite number or null.'};
+  }
+  if (max !== null && (!Number.isFinite(max) || max < 0)) {
+    return {ok: false, reason: 'maxKm must be a non-negative finite number or null.'};
+  }
+  if (min !== null && max !== null && min > max) {
+    return {ok: false, reason: 'minKm must not exceed maxKm.'};
+  }
+  const kept = plans.filter(p => {
+    if (!p || !Number.isFinite(p.distanceKm)) return false;
+    if (min !== null && p.distanceKm < min) return false;
+    if (max !== null && p.distanceKm > max) return false;
+    return true;
+  });
+  return {ok: true, plans: kept,
+          scope: 'inclusive distance bounds over the stored plans; plans without finite distances are dropped'};
+}

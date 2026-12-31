@@ -228,3 +228,13 @@ coercion.
 
 `npm test` runs 79 tests (the 76 prior plus three import tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 1.9.0 inclusive distance filter
+
+`filterPlansByDistance` keeps the stored plans whose computed distance lies inside
+inclusive min/max kilometre bounds (either bound may be null for an open side); negative
+or reversed bounds and non-array input are rejected without coercion, and plans without
+finite distances are dropped.
+
+`npm test` runs 82 tests (the 79 prior plus three filter tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
