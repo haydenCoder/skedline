@@ -98,3 +98,15 @@ UTC minutes are impossible by construction.
 `npm test` runs 39 tests (the 35 prior plus four suggestion tests: real-window provenance,
 bounded count with default, duplicate-free selection and invalid-input rejection). Solar
 geometry on entered values - not a propagation forecast or a completion promise.
+
+## 0.6.0 exact-id CSV restore
+
+The plans CSV round-trips: `restorePlanFromCsv` reads a serialized plans CSV back into
+exact plan records (id, date, minutes, band, distance, bearing and day/night flags) with
+line-numbered rejection of malformed rows, unknown headers and non-finite numbers. The
+round-trip test caught a real serializer defect - the day/night objects serialized as
+"[object Object]" - now fixed to emit the flag string, with the CSV restore contract
+pinned by test.
+
+`npm test` runs 43 tests (the 39 prior plus four restore tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

@@ -221,7 +221,8 @@ export function serializePlanCsv(plans) {
   }
   const lines = plans.map(p => [
     p.id, p.utcDate, p.utcMinutes, p.band, p.distanceKm.toFixed(3), p.bearingDeg.toFixed(3),
-    p.fromDayNight, p.toDayNight
+    typeof p.fromDayNight === 'object' && p.fromDayNight !== null ? p.fromDayNight.flag : p.fromDayNight,
+    typeof p.toDayNight === 'object' && p.toDayNight !== null ? p.toDayNight.flag : p.toDayNight
   ].join(','));
   return {ok: true, csv: PLAN_CSV_HEADER + '\n' + lines.join('\n') + (lines.length ? '\n' : '')};
 }
@@ -325,4 +326,43 @@ export function suggestPlans({from, to, utcDate, band, maxSuggestions = 3, stepM
   }
   return {ok: true, suggestions, utcDate, stepMinutes,
           scope: 'suggestions from the computed common windows; no propagation prediction or completion promise'};
+}
+
+
+export function restorePlanFromCsv(csv) {
+  if (typeof csv !== 'string') return {ok: false, reason: 'the CSV payload must be text.'};
+  const lines = csv.replace(/\r\n/g, '\n').split('\n').filter((l, i, arr) => !(l === '' && i === arr.length - 1));
+  if (!lines.length) return {ok: false, reason: 'the CSV payload is empty.'};
+  if (lines[0] !== PLAN_CSV_HEADER) {
+    return {ok: false, reason: 'unexpected header; expected ' + PLAN_CSV_HEADER};
+  }
+  const plans = [];
+  for (let i = 1; i < lines.length; i += 1) {
+    const parts = lines[i].split(',');
+    if (parts.length !== 8) {
+      return {ok: false, reason: 'line ' + (i + 1) + ' must have 8 comma-separated fields.'};
+    }
+    const [id, utcDate, utcMinutes, band, distanceKm, bearingDeg, fromDayNight, toDayNight] = parts;
+    if (!id.trim()) return {ok: false, reason: 'line ' + (i + 1) + ' has an empty id.'};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(utcDate)) {
+      return {ok: false, reason: 'line ' + (i + 1) + ': utcDate must be YYYY-MM-DD.'};
+    }
+    const minutes = Number(utcMinutes);
+    if (!Number.isInteger(minutes) || minutes < 0 || minutes >= 1440) {
+      return {ok: false, reason: 'line ' + (i + 1) + ': utcMinutes must be an integer 0-1439.'};
+    }
+    const dist = Number(distanceKm);
+    const bear = Number(bearingDeg);
+    if (!Number.isFinite(dist) || !Number.isFinite(bear)) {
+      return {ok: false, reason: 'line ' + (i + 1) + ': distance and bearing must be finite numbers.'};
+    }
+    if (!['day', 'night', 'mixed'].includes(fromDayNight) || !['day', 'night', 'mixed'].includes(toDayNight)) {
+      return {ok: false, reason: 'line ' + (i + 1) + ': day/night flags must be day, night or mixed.'};
+    }
+    plans.push({
+      id: id.trim(), utcDate, utcMinutes: minutes, band,
+      distanceKm: dist, bearingDeg: bear, fromDayNight, toDayNight
+    });
+  }
+  return {ok: true, plans, scope: 'exact-id restore from the fixed-header plans CSV'};
 }
