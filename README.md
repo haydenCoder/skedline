@@ -218,3 +218,13 @@ rejected without coercion.
 
 `npm test` runs 76 tests (the 74 prior plus two spread tests). Bounded planning arithmetic
 on entered values - not a propagation forecast or a completion promise.
+
+## 1.8.0 one-step CSV import with dedupe
+
+`importPlansFromCsv` restores and deduplicates in a single bounded step: the restore
+validates the fixed header and row shapes, then `dedupePlans` collapses rows sharing the
+same UTC date, minute and band with the first id winning. Invalid CSV is rejected without
+coercion.
+
+`npm test` runs 79 tests (the 76 prior plus three import tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.

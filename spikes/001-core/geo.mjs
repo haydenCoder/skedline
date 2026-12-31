@@ -542,3 +542,13 @@ export function planSpreadSummary(plans) {
   rows.sort((x, y) => x.utcDate.localeCompare(y.utcDate));
   return {ok: true, rows, scope: 'per-date slot spread over the stored plans'};
 }
+
+
+export function importPlansFromCsv(csv) {
+  const restored = restorePlanFromCsv(csv);
+  if (!restored.ok) return restored;
+  const deduped = dedupePlans(restored.plans);
+  if (!deduped.ok) return deduped;
+  return { ok: true, plans: deduped.plans, removed: deduped.removed,
+           scope: 'restore + dedupe in one bounded step (dedupePlans semantics: first id wins)' };
+}
