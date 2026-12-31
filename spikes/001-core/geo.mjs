@@ -790,3 +790,37 @@ export function serializeConflictsCsv(conflicts) {
   const lines = conflicts.map(c => [c.utcDate, c.utcMinutes, c.ids.join(';')].join(','));
   return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
 }
+
+
+export function serializeSinglePlanJson(plan, meta = {}) {
+  if (!plan || typeof plan !== 'object' || typeof plan.id !== 'string' || !plan.id.trim()) {
+    return {ok: false, reason: 'a built sked plan with a non-empty id is required.'};
+  }
+  return {
+    ok: true,
+    json: {
+      schema: 'skedline.plan-single.1',
+      page: typeof meta.page === 'string' ? meta.page : 'skedline-app',
+      plan,
+      limitations: [
+        'Bounded planning arithmetic on entered values.',
+        'Not a propagation forecast, a coverage map or a promise any sked completes.'
+      ]
+    }
+  };
+}
+
+export function restorePlanFromJson(payload) {
+  if (typeof payload !== 'string') return {ok: false, reason: 'the JSON payload must be text.'};
+  let parsed;
+  try {
+    parsed = JSON.parse(payload);
+  } catch (error) {
+    return {ok: false, reason: 'the JSON payload does not parse: ' + error.message};
+  }
+  if (!parsed || parsed.schema !== 'skedline.plan-single.1' ||
+      !parsed.plan || typeof parsed.plan !== 'object') {
+    return {ok: false, reason: 'unexpected schema; expected skedline.plan-single.1 with a plan object.'};
+  }
+  return {ok: true, plan: parsed.plan, scope: 'exact restore from the single-plan JSON'};
+}

@@ -368,3 +368,13 @@ header only; non-array input is rejected without coercion.
 
 `npm test` runs 118 tests (the 115 prior plus three CSV tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 3.4.0 single-plan JSON export
+
+`serializeSinglePlanJson` exports one built plan at schema `skedline.plan-single.1` and
+`restorePlanFromJson` reads it back by exact id, rejecting wrong schemas and payloads
+without a plan object. The JSON is stable under a stringify round trip through the
+existing tests.
+
+`npm test` runs 121 tests (the 118 prior plus three single-plan tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
