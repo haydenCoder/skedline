@@ -1,7 +1,7 @@
 // Page wiring for the Skedline plan builder: named sked plans with exact ids,
 // a fixed-header CSV export and an exact-id JSON restore. Every rendered value is a
 // bounded core computation; no propagation prediction or on-air claim is made.
-import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows, suggestPlans, validatePlanWindows, formatUtcSlot} from '../001-core/geo.mjs';
+import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows, suggestPlans, validatePlanWindows, formatUtcSlot, planElevationRows} from '../001-core/geo.mjs';
 
 function element(doc, tag, text) {
   const node = doc.createElement(tag);
@@ -154,6 +154,43 @@ export function wirePlansPage(doc) {
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1200);
+  });
+
+  $('plan-elevations').addEventListener('click', () => {
+    try {
+      const from = parseGrid($('plan-grid-a').value);
+      const to = parseGrid($('plan-grid-b').value);
+      const date = $('plan-date').value.trim() || '2027-01-01';
+      const hours = Number($('plan-hour').value);
+      const minutes = Number($('plan-minute').value);
+      const utcMinutes = hours * 60 + minutes;
+      const rows = planElevationRows(
+        { utcDate: date, utcMinutes, fromDayNight: {flag: 'x'}, toDayNight: {flag: 'x'} },
+        { from, to });
+      if (!rows.ok) {
+        $('plans-error').hidden = false;
+        $('plans-error').textContent = rows.reason;
+        return;
+      }
+      $('plans-error').hidden = true;
+      const tbody = $('elevations-table').querySelector('tbody');
+      tbody.replaceChildren();
+      for (const row of rows.rows) {
+        const tr = doc.createElement('tr');
+        for (const [label, value] of [['Station', row.station], ['Grid', row.gridText],
+             ['Elevation', row.elevationDeg.toFixed(2) + ' deg']]) {
+          const cell = doc.createElement('td');
+          cell.textContent = String(value);
+          cell.dataset.label = label;
+          tr.appendChild(cell);
+        }
+        tbody.appendChild(tr);
+      }
+      $('elevations-table').hidden = false;
+    } catch (error) {
+      $('plans-error').hidden = false;
+      $('plans-error').textContent = error.message;
+    }
   });
 
   $('plans-restore').addEventListener('click', () => {

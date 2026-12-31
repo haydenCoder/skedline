@@ -323,3 +323,11 @@ only; beyond-MAX_PLANS lists and missing ids are rejected without coercion.
 
 `npm test` runs 107 tests (the 104 prior plus three readable-CSV tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 2.9.0 elevation panel
+
+The planner page shows the low-precision solar elevation at both grid centers for the
+entered slot, rendered from the tested `planElevationRows` core without new math.
+
+`npm test` runs 107 tests; the panel reuses the tested core. Solar geometry on entered
+values - not a propagation forecast or a completion promise.
