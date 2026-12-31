@@ -624,3 +624,17 @@ export function serializeValidationJson(plans, meta = {}) {
     }
   };
 }
+
+
+const COMPASS_8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+
+export function compassPoint(bearingDeg) {
+  if (bearingDeg === null || bearingDeg === undefined || typeof bearingDeg === 'boolean') {
+    return '(invalid)';
+  }
+  const b = Number(bearingDeg);
+  if (!Number.isFinite(b)) return '(invalid)';
+  const normalized = ((b % 360) + 360) % 360;
+  const index = Math.round(normalized / 45) % 8;
+  return COMPASS_8[index];
+}

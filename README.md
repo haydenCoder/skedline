@@ -258,3 +258,12 @@ round trip (test pinned).
 
 `npm test` runs 88 tests (the 85 prior plus three validation tests). Solar geometry on
 entered values - not a propagation forecast or a completion promise.
+
+## 2.2.0 compass point labels
+
+`compassPoint` renders any bearing onto the 8-point compass rose (N through NW),
+normalizing negative and over-360 values first and rejecting null, undefined, booleans and
+non-finite numbers with an explicit `(invalid)` marker.
+
+`npm test` runs 91 tests (the 88 prior plus three compass tests). Solar geometry on
+entered values - not a propagation forecast or a completion promise.
