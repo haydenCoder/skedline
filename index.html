@@ -86,6 +86,34 @@
       </div>
     </div>
   </section>
+
+<section class="panel" id="plans-panel">
+  <h2>Named sked plans</h2>
+  <p>Add bounded sked plans with exact ids. Each plan records the UTC date, the UTC slot,
+  the band, the computed great-circle distance and the day/night flags at both grid centers
+  from the same low-precision solar model as the slot table.</p>
+  <p id="plans-error" class="error" hidden></p>
+  <div class="plan-grid">
+    <label>Plan id<input id="plan-id" placeholder="sked-1"></label>
+    <label>Band<input id="plan-band" placeholder="20m"></label>
+    <label>UTC date<input id="plan-date" placeholder="2027-01-01"></label>
+    <label>UTC hour (0-23)<input id="plan-hour" type="number" min="0" max="23" value="10"></label>
+    <label>UTC minute (0-59)<input id="plan-minute" type="number" min="0" max="59" value="0"></label>
+    <label>Grid A<input id="plan-grid-a" value="JN58gx"></label>
+    <label>Grid B<input id="plan-grid-b" value="IO91wm"></label>
+  </div>
+  <button id="plan-add" type="button">Add plan</button>
+  <button id="plans-csv" type="button" disabled>Download plans CSV</button>
+  <div class="row"><span>Plans stored</span><output id="plans-count">0</output></div>
+  <label>Restore plan by id<input id="plan-restore-id" placeholder="sked-1"></label>
+  <button id="plans-restore" type="button">Restore into the form</button>
+  <table id="plans-table" hidden>
+    <thead><tr><th>Plan id</th><th>UTC date</th><th>UTC slot</th><th>Band</th><th>Distance</th><th>Day/night A</th><th>Day/night B</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">Bounded planning arithmetic on entered values. Not a propagation forecast,
+  a coverage map or a promise any sked completes.</p>
+</section>
 </main>
 <footer>
   <p><strong>No claims:</strong> Skedline is a geometry reference. Distances, bearings, midpoint squares and
@@ -94,7 +122,7 @@
   guarantee any contact, does not measure anything on air, and does not state or imply any license,
   authorization or operating permission. The band selector is a label only. All computation runs locally in
   your browser; nothing is uploaded.</p>
-  <p><small>Skedline 0.1.0. Source and tests: the repository README.</small></p>
+  <p><small>Skedline 0.2.0. Source and tests: the repository README.</small></p>
 </footer>
 <script type="module" src="./spikes/002-app/app-view.mjs"></script>
 </body>
