@@ -598,3 +598,29 @@ export function serializePlanJsonWithLabels(plans, meta = {}) {
     }
   };
 }
+
+
+export function serializeValidationJson(plans, meta = {}) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const validations = plans.map(p => {
+    const v = validatePlanWindows(p);
+    return {
+      id: p && p.id ? p.id : null,
+      valid: v.ok ? v.valid : null,
+      flagA: v.ok ? v.flagA : null,
+      flagB: v.ok ? v.flagB : null
+    };
+  });
+  return {
+    ok: true,
+    json: {
+      schema: 'skedline.validation.1',
+      page: typeof meta.page === 'string' ? meta.page : 'skedline-app',
+      validations,
+      limitations: [
+        'Day/night agreement from the stored plan flags.',
+        'No propagation claim, coverage map or completion promise.'
+      ]
+    }
+  };
+}

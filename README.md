@@ -248,3 +248,13 @@ stable under a stringify round trip (test pinned).
 
 `npm test` runs 85 tests (the 82 prior plus three label tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 2.1.0 validation JSON export
+
+`serializeValidationJson` exports per-plan validity at schema `skedline.validation.1`: the
+plan id, whether its slot flags agree at both stations, and both flags, with the honest
+limitation strings. Non-array input is rejected and the JSON is stable under a stringify
+round trip (test pinned).
+
+`npm test` runs 88 tests (the 85 prior plus three validation tests). Solar geometry on
+entered values - not a propagation forecast or a completion promise.
