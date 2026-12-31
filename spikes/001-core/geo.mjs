@@ -497,3 +497,11 @@ export function solarElevationAt({grid, utcDate, utcMinutes} = {}) {
   return {ok: true, elevationDeg: Number(elevationDeg.toFixed(3)), method: SOLAR_APPROXIMATION,
           scope: 'low-precision solar elevation at the grid center and minute'};
 }
+
+
+export function serializeElevationCsv(rows) {
+  if (!Array.isArray(rows)) throw new TypeError('elevation rows are required.');
+  const header = 'grid,utc_minutes,elevation_deg';
+  const lines = rows.map(r => [r.gridText, r.utcMinutes, r.elevationDeg.toFixed(3)].join(','));
+  return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}

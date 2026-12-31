@@ -186,3 +186,13 @@ JN58gx on 2027-01-01). Invalid inputs are rejected without coercion.
 
 `npm test` runs 68 tests (the 66 prior plus two elevation tests). Solar geometry on
 entered values - not a propagation forecast or a completion promise.
+
+## 1.5.0 elevation CSV export
+
+`serializeElevationCsv` emits a fixed-header `grid,utc_minutes,elevation_deg` table of
+low-precision solar elevations for any grid/slot combination (machine-pinned: JN58GX at
+minute 0 is -62.738 deg on 2027-01-01). Empty rows produce header only; non-array input is
+rejected without coercion.
+
+`npm test` runs 71 tests (the 68 prior plus three CSV tests). Solar geometry on entered
+values - not a propagation forecast or a completion promise.
