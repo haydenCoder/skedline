@@ -130,3 +130,11 @@ shapes are rejected without coercion.
 
 `npm test` runs 50 tests (the 47 prior plus three validation tests). Solar geometry on
 entered values - not a propagation forecast or a completion promise.
+
+## 0.9.0 plan window badges
+
+Each stored plan row now carries a window badge from the tested validator: matching when
+the day/night flags agree at both stations, mixed when they differ. Solar geometry on
+entered values - not a propagation forecast or a completion promise.
+
+`npm test` runs 50 tests; the badge rendering reuses the tested core.

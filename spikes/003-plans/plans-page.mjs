@@ -1,7 +1,7 @@
 // Page wiring for the Skedline plan builder: named sked plans with exact ids,
 // a fixed-header CSV export and an exact-id JSON restore. Every rendered value is a
 // bounded core computation; no propagation prediction or on-air claim is made.
-import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows, suggestPlans} from '../001-core/geo.mjs';
+import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows, suggestPlans, validatePlanWindows} from '../001-core/geo.mjs';
 
 function element(doc, tag, text) {
   const node = doc.createElement(tag);
@@ -18,6 +18,7 @@ export function wirePlansPage(doc) {
     tbody.replaceChildren();
     for (const p of state.plans) {
       const row = doc.createElement('tr');
+      const validation = validatePlanWindows(p);
       const cells = [
         ['Plan id', p.id],
         ['UTC date', p.utcDate],
@@ -26,6 +27,7 @@ export function wirePlansPage(doc) {
         ['Distance', `${p.distanceKm.toFixed(1)} km`],
         ['Day/night A', p.fromDayNight.flag],
         ['Day/night B', p.toDayNight.flag],
+        ['Window', validation.ok ? (validation.valid ? 'matching' : 'mixed') : 'unknown'],
       ];
       for (const [label, value] of cells) {
         const cell = element(doc, 'td', value);
