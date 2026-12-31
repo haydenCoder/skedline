@@ -304,3 +304,12 @@ contracts.
 
 `npm test` runs 101 tests (the 99 prior plus two agreement tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 2.7.0 plan-in-window check
+
+`planInCommonWindow` buckets a plan's UTC slot and reports whether that bucket lies inside
+a common day/night window for the two grid centers, with the window flag and the slot
+minutes. Mixed buckets and unmatched slots are reported as outside, never coerced.
+
+`npm test` runs 104 tests (the 101 prior plus three window tests). Solar geometry on
+entered values - not a propagation forecast or a completion promise.

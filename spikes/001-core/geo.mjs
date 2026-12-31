@@ -691,3 +691,25 @@ export function planElevationRows(plan, {from, to} = {}) {
     scope: 'low-precision solar elevations at both grid centers for the plan slot'
   };
 }
+
+
+export function planInCommonWindow(plan, {from, to, stepMinutes = 30} = {}) {
+  if (!plan || typeof plan !== 'object' || !Number.isInteger(plan.utcMinutes) ||
+      typeof plan.utcDate !== 'string') {
+    return {ok: false, reason: 'a built sked plan is required.'};
+  }
+  if (!from || !to || !Number.isFinite(from.latDeg) || !Number.isFinite(to.latDeg)) {
+    return {ok: false, reason: 'both parsed grid points are required.'};
+  }
+  const windows = commonWindows({from, to, utcDate: plan.utcDate, stepMinutes});
+  if (!windows.ok) return windows;
+  const slot = Math.floor(plan.utcMinutes / stepMinutes) * stepMinutes;
+  for (const w of windows.windows) {
+    if (w.flag !== 'mixed' && w.slots.includes(slot)) {
+      return {ok: true, inWindow: true, windowFlag: w.flag, slotMinutes: slot,
+              scope: 'the plan slot bucket lies inside a common day/night window'};
+    }
+  }
+  return {ok: true, inWindow: false, windowFlag: null, slotMinutes: slot,
+          scope: 'the plan slot bucket lies outside every common window (mixed or unmatched)'};
+}
