@@ -733,3 +733,14 @@ export function serializePlanCsvReadable(plans) {
   }
   return {ok: true, csv: lines.join('\n') + '\n'};
 }
+
+
+export function serializeSuggestionsCsv(suggestions) {
+  if (!Array.isArray(suggestions)) throw new TypeError('suggestions are required.');
+  const header = 'utc_slot,band,distance_km,bearing_deg,flag';
+  const lines = suggestions.map(s => [
+    formatUtcSlot(s.utcMinutes), s.band, s.distanceKm.toFixed(3),
+    s.bearingDeg.toFixed(3), s.flag
+  ].join(','));
+  return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
+}

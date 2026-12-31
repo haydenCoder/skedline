@@ -331,3 +331,13 @@ entered slot, rendered from the tested `planElevationRows` core without new math
 
 `npm test` runs 107 tests; the panel reuses the tested core. Solar geometry on entered
 values - not a propagation forecast or a completion promise.
+
+## 3.0.0 suggestions CSV export
+
+`serializeSuggestionsCsv` emits the fixed-header
+`utc_slot,band,distance_km,bearing_deg,flag` table from the suggestion list, with
+zero-padded `HH:MM` slots. Empty suggestions give header only; non-array input is rejected
+without coercion.
+
+`npm test` runs 110 tests (the 107 prior plus three CSV tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
