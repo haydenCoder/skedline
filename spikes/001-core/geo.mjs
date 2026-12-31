@@ -668,3 +668,26 @@ export function filterPlansBySlot(plans, {startMinutes = 0, endMinutes = 1439} =
   return {ok: true, plans: kept,
           scope: 'inclusive UTC slot bounds over the stored plans'};
 }
+
+
+export function planElevationRows(plan, {from, to} = {}) {
+  if (!plan || typeof plan !== 'object' || !Number.isInteger(plan.utcMinutes) ||
+      typeof plan.utcDate !== 'string') {
+    return {ok: false, reason: 'a built sked plan is required.'};
+  }
+  if (!from || !to || !Number.isFinite(from.latDeg) || !Number.isFinite(to.latDeg)) {
+    return {ok: false, reason: 'both parsed grid points are required.'};
+  }
+  const eA = solarElevationAt({ grid: from, utcDate: plan.utcDate, utcMinutes: plan.utcMinutes });
+  const eB = solarElevationAt({ grid: to, utcDate: plan.utcDate, utcMinutes: plan.utcMinutes });
+  if (!eA.ok) return {ok: false, reason: 'station A elevation failed: ' + eA.reason};
+  if (!eB.ok) return {ok: false, reason: 'station B elevation failed: ' + eB.reason};
+  return {
+    ok: true,
+    rows: [
+      { station: 'A', gridText: from.text, utcDate: plan.utcDate, utcMinutes: plan.utcMinutes, elevationDeg: eA.elevationDeg },
+      { station: 'B', gridText: to.text, utcDate: plan.utcDate, utcMinutes: plan.utcMinutes, elevationDeg: eB.elevationDeg }
+    ],
+    scope: 'low-precision solar elevations at both grid centers for the plan slot'
+  };
+}

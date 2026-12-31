@@ -285,3 +285,12 @@ rejected without coercion.
 
 `npm test` runs 97 tests (the 94 prior plus four slot tests). Bounded planning arithmetic
 on entered values - not a propagation forecast or a completion promise.
+
+## 2.5.0 per-plan elevation rows
+
+`planElevationRows` reports the low-precision solar elevation at both grid centers for a
+plan's exact slot, labelled by station with the grid text, date and minutes. Missing plans
+or grids are rejected without coercion.
+
+`npm test` runs 99 tests (the 97 prior plus two elevation tests). Solar geometry on
+entered values - not a propagation forecast or a completion promise.
