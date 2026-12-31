@@ -516,3 +516,29 @@ export function planWindowLabel(plan) {
   const flagB = typeof plan.toDayNight === 'object' && plan.toDayNight !== null ? plan.toDayNight.flag : plan.toDayNight;
   return flagA + '/' + flagB;
 }
+
+
+export function planSpreadSummary(plans) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const groups = new Map();
+  for (const p of plans) {
+    if (!p || typeof p !== 'object' || !p.utcDate || !Number.isInteger(p.utcMinutes)) {
+      return {ok: false, reason: 'every plan needs utcDate and integer utcMinutes.'};
+    }
+    if (!groups.has(p.utcDate)) groups.set(p.utcDate, []);
+    groups.get(p.utcDate).push(p.utcMinutes);
+  }
+  const rows = [];
+  for (const [utcDate, minutes] of groups) {
+    const sorted = [...minutes].sort((x, y) => x - y);
+    rows.push({
+      utcDate,
+      count: sorted.length,
+      firstMinutes: sorted[0],
+      lastMinutes: sorted[sorted.length - 1],
+      spreadMinutes: sorted[sorted.length - 1] - sorted[0]
+    });
+  }
+  rows.sort((x, y) => x.utcDate.localeCompare(y.utcDate));
+  return {ok: true, rows, scope: 'per-date slot spread over the stored plans'};
+}

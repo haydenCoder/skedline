@@ -209,3 +209,12 @@ the day/night dawn boundary for JN58gx-IO91wm. `planWindowLabel` renders the pai
 `npm test` runs 74 tests (the 71 prior plus the label tests, with the three flag fixtures
 re-derived against the corrected model). Solar geometry on entered values - not a
 propagation forecast or a completion promise.
+
+## 1.7.0 plan spread summary
+
+`planSpreadSummary` buckets the stored plans per UTC date with the count, the first and
+last slot minutes, and the slot spread in minutes, sorted by date. Invalid shapes are
+rejected without coercion.
+
+`npm test` runs 76 tests (the 74 prior plus two spread tests). Bounded planning arithmetic
+on entered values - not a propagation forecast or a completion promise.
