@@ -476,3 +476,24 @@ export function dedupePlans(plans) {
   return {ok: true, plans: out, removed,
           scope: 'plans deduplicated by utcDate+utcMinutes+band; the first id wins'};
 }
+
+
+export function solarElevationAt({grid, utcDate, utcMinutes} = {}) {
+  if (!grid || !Number.isFinite(grid.latDeg) || !Number.isFinite(grid.lonDeg)) {
+    return {ok: false, reason: 'a parsed grid point is required.'};
+  }
+  if (typeof utcDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(utcDate)) {
+    return {ok: false, reason: 'utcDate must be YYYY-MM-DD.'};
+  }
+  if (!Number.isInteger(utcMinutes) || utcMinutes < 0 || utcMinutes >= 1440) {
+    return {ok: false, reason: 'utcMinutes must be an integer between 0 and 1439.'};
+  }
+  const date = asUtcDate(utcDate);
+  const declination = solarDeclinationDeg(date) * DEG;
+  const hourAngleDeg = 15 * (utcMinutes / 60 - 12) + grid.lonDeg;
+  const sinAlt = Math.sin(grid.latDeg * DEG) * Math.sin(declination) +
+                 Math.cos(grid.latDeg * DEG) * Math.cos(declination) * Math.cos(hourAngleDeg * DEG);
+  const elevationDeg = Math.asin(Math.max(-1, Math.min(1, sinAlt))) / DEG;
+  return {ok: true, elevationDeg: Number(elevationDeg.toFixed(3)), method: SOLAR_APPROXIMATION,
+          scope: 'low-precision solar elevation at the grid center and minute'};
+}

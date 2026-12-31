@@ -177,3 +177,12 @@ Invalid shapes are rejected without coercion.
 `npm test` runs 66 tests (the 60 prior plus three dedup tests plus three rebuild/round-trip
 tests). Bounded planning arithmetic on entered values - not a propagation forecast or a
 completion promise.
+
+## 1.4.0 solar elevation at a slot
+
+`solarElevationAt` reports the bounded solar elevation at the grid center and minute using
+this repo's low-precision solar model (machine-pinned: +17.386 deg at noon UTC for
+JN58gx on 2027-01-01). Invalid inputs are rejected without coercion.
+
+`npm test` runs 68 tests (the 66 prior plus two elevation tests). Solar geometry on
+entered values - not a propagation forecast or a completion promise.
