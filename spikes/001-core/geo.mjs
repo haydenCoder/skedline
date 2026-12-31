@@ -754,3 +754,31 @@ export function suggestWithCompass(suggestions) {
     scope: 'suggestions annotated with the 8-point compass label of the computed bearing'
   };
 }
+
+
+export function findPlanConflicts(plans) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const groups = new Map();
+  for (const p of plans) {
+    if (!p || typeof p !== 'object' || !p.utcDate || !Number.isInteger(p.utcMinutes) ||
+        typeof p.id !== 'string' || !p.id.trim()) {
+      return {ok: false, reason: 'every plan needs an id, utcDate and integer utcMinutes.'};
+    }
+    const key = p.utcDate + '\u0000' + p.utcMinutes;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  }
+  const conflicts = [];
+  for (const [key, group] of groups) {
+    if (group.length > 1) {
+      conflicts.push({
+        utcDate: group[0].utcDate,
+        utcMinutes: group[0].utcMinutes,
+        ids: group.map(p => p.id)
+      });
+    }
+  }
+  conflicts.sort((x, y) => x.utcDate.localeCompare(y.utcDate) || x.utcMinutes - y.utcMinutes);
+  return {ok: true, conflicts,
+          scope: 'plans sharing the same UTC date and minute conflict regardless of band'};
+}

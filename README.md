@@ -350,3 +350,12 @@ themselves. Non-array input is rejected without coercion.
 
 `npm test` runs 112 tests (the 110 prior plus two annotation tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 3.2.0 plan conflict detection
+
+`findPlanConflicts` reports every pair-group of stored plans sharing the same UTC date and
+minute (regardless of band), sorted by date and minute, with the conflicting ids. Invalid
+shapes are rejected without coercion.
+
+`npm test` runs 115 tests (the 112 prior plus three conflict tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
