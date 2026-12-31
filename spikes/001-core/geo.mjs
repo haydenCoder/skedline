@@ -261,3 +261,29 @@ export function commonWindows({from, to, utcDate, stepMinutes = 30} = {}) {
   return {ok: true, windows, utcDate, stepMinutes,
           scope: 'day/night agreement per slot from the same low-precision solar model; mixed slots start no window'};
 }
+
+
+export function serializePlanJson(plans, meta = {}) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const ids = new Set();
+  for (const p of plans) {
+    if (!p || typeof p.id !== 'string' || !p.id.trim()) {
+      return {ok: false, reason: 'every plan needs a non-empty id before export.'};
+    }
+    if (ids.has(p.id)) return {ok: false, reason: 'duplicate plan id ' + p.id + '.'};
+    ids.add(p.id);
+  }
+  return {
+    ok: true,
+    json: {
+      schema: 'skedline.plans.2',
+      page: typeof meta.page === 'string' ? meta.page : 'skedline-app',
+      plans,
+      limitations: [
+        'Bounded planning arithmetic on entered values.',
+        'Not a propagation forecast, a coverage map or a promise any sked completes.',
+        'Grid centers, not station locations; solar flags are a low-precision approximation.'
+      ]
+    }
+  };
+}

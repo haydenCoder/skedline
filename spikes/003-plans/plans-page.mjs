@@ -1,7 +1,7 @@
 // Page wiring for the Skedline plan builder: named sked plans with exact ids,
 // a fixed-header CSV export and an exact-id JSON restore. Every rendered value is a
 // bounded core computation; no propagation prediction or on-air claim is made.
-import {buildSkedPlan, serializePlanCsv, restorePlan, parseGrid, commonWindows} from '../001-core/geo.mjs';
+import {buildSkedPlan, serializePlanCsv, serializePlanJson, restorePlan, parseGrid, commonWindows} from '../001-core/geo.mjs';
 
 function element(doc, tag, text) {
   const node = doc.createElement(tag);
@@ -37,6 +37,7 @@ export function wirePlansPage(doc) {
     $('plans-table').hidden = state.plans.length === 0;
     $('plans-count').textContent = String(state.plans.length);
     $('plans-csv').disabled = state.plans.length === 0;
+    $('plans-json').disabled = state.plans.length === 0;
   }
 
   $('plan-add').addEventListener('click', () => {
@@ -89,6 +90,23 @@ export function wirePlansPage(doc) {
     const link = doc.createElement('a');
     link.href = url;
     link.download = 'skedline-plans.csv';
+    doc.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  });
+
+  $('plans-json').addEventListener('click', () => {
+    const result = serializePlanJson(state.plans, {page: 'skedline-app'});
+    if (!result.ok) {
+      $('plans-error').hidden = false;
+      $('plans-error').textContent = result.reason;
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(result.json, null, 2) + '\n'], {type: 'application/json'}));
+    const link = doc.createElement('a');
+    link.href = url;
+    link.download = 'skedline-plans.json';
     doc.body.appendChild(link);
     link.click();
     link.remove();

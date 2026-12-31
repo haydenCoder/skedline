@@ -75,3 +75,14 @@ and a count, and the machine-derived January structure for JN58gx-IO91wm is pinn
 `npm test` runs 31 tests (the 27 prior plus four window tests: structure and contiguity,
 full-day coverage, bounded step validation and invalid-input rejection). Solar geometry on
 entered values - not a propagation forecast or a completion promise.
+
+## 0.4.0 pinned plans JSON export
+
+The plan builder gains a real `skedline-plans.json` download with schema `skedline.plans.2`:
+the stored plans with their exact ids and computed values, plus the honest limitation
+strings. Duplicate or empty ids reject the export without coercion, an empty plan list
+exports an empty plans array, and the JSON is stable under a stringify round trip (test
+pinned).
+
+`npm test` runs 35 tests (the 31 prior plus four export tests). Bounded planning arithmetic
+on entered values - not a propagation forecast or a completion promise.
