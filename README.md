@@ -1,5 +1,6 @@
 # Skedline
 
+Research prototype 4.1.0.
 A local-first sked (schedule) planner for amateur radio. Enter two Maidenhead grid squares, a UTC date/time window and a band label; Skedline computes the great-circle distance between the grid-cell centers, the initial great-circle bearing from each station, the six-character Maidenhead square of the geographic midpoint, and a sked checklist table for the window: UTC slots at a fixed 5, 10, 15 or 30 minute step (at most 48 rows), each row carrying both initial bearings and an approximate sun-relative day/night flag for each station. It runs entirely in the browser as a static page; nothing is uploaded and no account is needed.
 
 ## Current status
@@ -431,4 +432,15 @@ bounds per date. Empty rows give header only; non-array input is rejected withou
 coercion.
 
 `npm test` runs 138 tests (the 135 prior plus three CSV tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 4.1.0 deployment and page-structure tests
+
+New page-level tests pin that the deploy workflow runs the test suite and publishes the
+assembled site (index.html, styles, spikes, docs), that the page mounts the plans panel,
+the windows panel and the elevations table, and that the README states the same prototype
+version as `package.json` — a real catch: the README had no version marker at all, now
+added and pinned.
+
+`npm test` runs 140 tests (the 138 prior plus two deploy/page tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
