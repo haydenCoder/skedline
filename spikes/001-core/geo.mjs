@@ -744,3 +744,13 @@ export function serializeSuggestionsCsv(suggestions) {
   ].join(','));
   return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
 }
+
+
+export function suggestWithCompass(suggestions) {
+  if (!Array.isArray(suggestions)) return {ok: false, reason: 'suggestions must be an array.'};
+  return {
+    ok: true,
+    suggestions: suggestions.map(s => ({ ...s, compassPoint: compassPoint(s.bearingDeg) })),
+    scope: 'suggestions annotated with the 8-point compass label of the computed bearing'
+  };
+}

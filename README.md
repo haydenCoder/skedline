@@ -341,3 +341,12 @@ without coercion.
 
 `npm test` runs 110 tests (the 107 prior plus three CSV tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 3.1.0 compass-annotated suggestions
+
+`suggestWithCompass` adds the 8-point compass label of each suggestion's computed bearing
+(checked to stay within its 45-degree sector), without changing the suggestions
+themselves. Non-array input is rejected without coercion.
+
+`npm test` runs 112 tests (the 110 prior plus two annotation tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
