@@ -835,3 +835,21 @@ export function serializeWindowsCsv(windows) {
   ].join(','));
   return header + '\n' + lines.join('\n') + (lines.length ? '\n' : '');
 }
+
+
+export function hourlyPlanHistogram(plans) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  const counts = new Map();
+  for (const p of plans) {
+    if (!p || !Number.isInteger(p.utcMinutes) || p.utcMinutes < 0 || p.utcMinutes >= 1440) {
+      return {ok: false, reason: 'every plan needs an integer utcMinutes between 0 and 1439.'};
+    }
+    const hour = Math.floor(p.utcMinutes / 60);
+    counts.set(hour, (counts.get(hour) || 0) + 1);
+  }
+  const rows = Array.from(counts.entries())
+    .map(([hour, count]) => ({ hour, count }))
+    .sort((a, b) => a.hour - b.hour);
+  return {ok: true, rows, totalPlans: plans.length,
+          scope: 'plans per UTC hour over the stored plans'};
+}

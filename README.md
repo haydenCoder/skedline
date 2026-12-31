@@ -387,3 +387,11 @@ input is rejected without coercion.
 
 `npm test` runs 124 tests (the 121 prior plus three CSV tests). Solar geometry on entered
 values - not a propagation forecast or a completion promise.
+
+## 3.6.0 hourly plan histogram
+
+`hourlyPlanHistogram` counts the stored plans per UTC hour (0-23), sorted by hour with the
+total plan count. Plans without a valid integer slot are rejected without coercion.
+
+`npm test` runs 127 tests (the 124 prior plus three histogram tests). Bounded planning
+arithmetic on entered values - not a propagation forecast or a completion promise.
