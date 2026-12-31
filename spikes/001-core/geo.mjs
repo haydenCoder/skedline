@@ -650,3 +650,21 @@ export function filterPlansByBand(plans, band) {
   return {ok: true, plans: kept,
           scope: 'case-insensitive exact band match over the stored plans'};
 }
+
+
+export function filterPlansBySlot(plans, {startMinutes = 0, endMinutes = 1439} = {}) {
+  if (!Array.isArray(plans)) return {ok: false, reason: 'plans must be an array.'};
+  if (!Number.isInteger(startMinutes) || startMinutes < 0 || startMinutes >= 1440) {
+    return {ok: false, reason: 'startMinutes must be an integer between 0 and 1439.'};
+  }
+  if (!Number.isInteger(endMinutes) || endMinutes < 0 || endMinutes >= 1440) {
+    return {ok: false, reason: 'endMinutes must be an integer between 0 and 1439.'};
+  }
+  if (startMinutes > endMinutes) {
+    return {ok: false, reason: 'startMinutes must not exceed endMinutes.'};
+  }
+  const kept = plans.filter(p => p && Number.isInteger(p.utcMinutes) &&
+    p.utcMinutes >= startMinutes && p.utcMinutes <= endMinutes);
+  return {ok: true, plans: kept,
+          scope: 'inclusive UTC slot bounds over the stored plans'};
+}

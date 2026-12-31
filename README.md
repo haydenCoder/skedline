@@ -276,3 +276,12 @@ non-array input is rejected without coercion.
 
 `npm test` runs 94 tests (the 91 prior plus three filter tests). Bounded planning
 arithmetic on entered values - not a propagation forecast or a completion promise.
+
+## 2.4.0 slot-range plan filter
+
+`filterPlansBySlot` keeps the stored plans whose UTC slot lies inside inclusive bounds
+(0-1439 integers, start must not exceed end). Invalid ranges and non-array input are
+rejected without coercion.
+
+`npm test` runs 97 tests (the 94 prior plus four slot tests). Bounded planning arithmetic
+on entered values - not a propagation forecast or a completion promise.
